@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/fama_theme.dart';
-import '../../models/provider.dart';
 import '../../models/service_request.dart';
-import '../../services/provider_service.dart';
 import '../../services/service_request_api_service.dart';
 import '../auth/auth_provider.dart';
 import '../shared/notification_bell.dart';
@@ -13,6 +11,11 @@ import '../shared/notification_bell.dart';
 /// only appears for accounts that are actually extension workers -- a
 /// plain farmer has nothing to receive, so showing an empty "Incoming"
 /// tab would just be confusing.
+///
+/// Real status values are pending/interested/completed only -- an
+/// earlier richer design (accept/decline/refer, response messages) was
+/// reverted when the service_requests table got consolidated back to a
+/// simpler schema. See service_request.dart's model comment.
 class ServiceRequestsScreen extends StatelessWidget {
   const ServiceRequestsScreen({super.key});
 
@@ -48,14 +51,10 @@ class ServiceRequestsScreen extends StatelessWidget {
 
 Color _statusColor(String status) {
   switch (status) {
-    case 'accepted':
+    case 'interested':
       return FamaColors.primary;
-    case 'declined':
-      return FamaColors.error;
     case 'completed':
       return FamaColors.secondary;
-    case 'referred':
-      return FamaColors.tertiary;
     default:
       return FamaColors.outline;
   }
@@ -115,7 +114,7 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
               children: const [
                 Padding(
                   padding: EdgeInsets.all(32),
-                  child: Center(child: Text("You haven't requested any services yet.\nFind a provider to get started.", textAlign: TextAlign.center)),
+                  child: Center(child: Text("You haven't requested any services yet.\nHead to the Services tab to request a specialist.", textAlign: TextAlign.center)),
                 ),
               ],
             );
@@ -141,8 +140,12 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
                       children: [
                         Expanded(
                           child: Text(
-                            r.extensionWorkerName ?? 'Extension Worker',
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            r.extensionWorkerName ?? 'Awaiting assignment',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: r.extensionWorkerName == null ? FamaColors.onBackground.withOpacity(0.5) : null,
+                              fontStyle: r.extensionWorkerName == null ? FontStyle.italic : FontStyle.normal,
+                            ),
                           ),
                         ),
                         _StatusBadge(status: r.status),
@@ -150,17 +153,6 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
                     ),
                     const SizedBox(height: 6),
                     Text(r.description, maxLines: 3, overflow: TextOverflow.ellipsis),
-                    if (r.responseMessage != null && r.responseMessage!.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: FamaColors.surfaceContainer,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text('Response: ${r.responseMessage}', style: const TextStyle(fontSize: 13)),
-                      ),
-                    ],
                   ],
                 ),
               );
@@ -193,13 +185,7 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
 
   Future<void> _act(ServiceRequestItem request, String action) async {
     try {
-      if (action == 'refer') {
-        final referredToId = await _pickReferralTarget();
-        if (referredToId == null) return; // cancelled
-        await _service.respond(requestId: request.id, action: 'refer', referredToId: referredToId);
-      } else {
-        await _service.respond(requestId: request.id, action: action);
-      }
+      await _service.respond(requestId: request.id, action: action);
       _reload();
     } catch (e) {
       if (mounted) {
@@ -208,31 +194,6 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
         );
       }
     }
-  }
-
-  Future<int?> _pickReferralTarget() async {
-    final providers = await ProviderService().fetchProviders();
-    if (!mounted) return null;
-    return showModalBottomSheet<int>(
-      context: context,
-      backgroundColor: FamaColors.background,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text('Refer to another provider', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 12),
-            ...providers.map((ProviderItem p) => ListTile(
-                  title: Text(p.name),
-                  subtitle: Text(p.extensionService ?? ''),
-                  onTap: () => Navigator.of(context).pop(p.userId),
-                )),
-          ],
-        ),
-      ),
-    );
   }
 
   @override
@@ -265,7 +226,7 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
             itemBuilder: (context, index) {
               final r = requests[index];
               final isPending = r.status == 'pending';
-              final isAccepted = r.status == 'accepted';
+              final isInterested = r.status == 'interested';
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
@@ -288,35 +249,24 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
                     ),
                     const SizedBox(height: 6),
                     Text(r.description),
-                    if (isPending || isAccepted) ...[
+                    if (isPending || isInterested) ...[
                       const SizedBox(height: 12),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          if (isPending) ...[
+                          if (isPending)
                             FilledButton(
                               style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
                               onPressed: () => _act(r, 'accept'),
-                              child: const Text('Accept'),
+                              child: const Text('Express Interest'),
                             ),
-                            OutlinedButton(
-                              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36)),
-                              onPressed: () => _act(r, 'decline'),
-                              child: const Text('Decline'),
-                            ),
-                          ],
-                          if (isAccepted)
+                          if (isInterested)
                             FilledButton(
                               style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
                               onPressed: () => _act(r, 'complete'),
                               child: const Text('Mark Complete'),
                             ),
-                          OutlinedButton(
-                            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 36)),
-                            onPressed: () => _act(r, 'refer'),
-                            child: const Text('Refer'),
-                          ),
                         ],
                       ),
                     ],

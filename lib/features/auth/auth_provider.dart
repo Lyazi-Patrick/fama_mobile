@@ -93,12 +93,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> signInWithGoogle() async {
+  Future<bool> signInWithGoogle({bool forceAccountPicker = false}) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
     try {
-      user = await _authService.signInWithGoogle();
+      user = await _authService.signInWithGoogle(forceAccountPicker: forceAccountPicker);
       status = AuthStatus.authenticated;
       return true;
     } catch (e) {
@@ -126,6 +126,23 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     await _authService.logout();
+    user = null;
+    status = AuthStatus.unauthenticated;
+    notifyListeners();
+  }
+
+  /// Updates the in-memory user after a profile edit succeeds, without a
+  /// full round trip back through bootstrap().
+  void setUser(AppUser updated) {
+    user = updated;
+    notifyListeners();
+  }
+
+  /// For after account deletion: the account (and its tokens) are already
+  /// gone server-side, so this just clears local state and the stored
+  /// token without calling the (now pointless) /logout endpoint.
+  Future<void> logoutLocally() async {
+    await _authService.clearLocalSession();
     user = null;
     status = AuthStatus.unauthenticated;
     notifyListeners();

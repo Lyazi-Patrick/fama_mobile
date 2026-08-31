@@ -78,16 +78,12 @@ class _OutletDetailScreenState extends State<OutletDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(outlet.name, style: Theme.of(context).textTheme.headlineLarge),
-                    if (outlet.contact != null) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(Icons.call_outlined, size: 16, color: FamaColors.primary),
-                          const SizedBox(width: 6),
-                          Text(outlet.contact!, style: const TextStyle(color: FamaColors.primary)),
-                        ],
-                      ),
-                    ],
+                    // Stakeholder decision: no direct outlet contact info
+                    // shown to farmers -- same reasoning as service
+                    // requests going through admin instead of straight to
+                    // a worker. "Get Directions" below stays, since
+                    // wayfinding to a public business location isn't the
+                    // same as a private contact channel.
                     if (outlet.description != null) ...[
                       const SizedBox(height: 12),
                       Text(outlet.description!, style: const TextStyle(height: 1.5)),

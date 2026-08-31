@@ -7,6 +7,10 @@ class AppUser {
   final double? latitude;
   final double? longitude;
   final String? extensionService;
+  final String? district;
+  final String? subcounty;
+  final String? village;
+  final bool hasUsablePassword;
   final List<String> roles;
 
   AppUser({
@@ -16,10 +20,14 @@ class AppUser {
     this.latitude,
     this.longitude,
     this.extensionService,
+    this.district,
+    this.subcounty,
+    this.village,
+    this.hasUsablePassword = true,
     this.roles = const [],
   });
 
-  bool get isDealer => roles.contains('dealer');
+  bool get isDealer => roles.contains('input_dealer');
   bool get isExtensionWorker => roles.contains('extension_worker');
   bool get isFarmer => roles.contains('farmer') || roles.isEmpty;
 
@@ -31,6 +39,10 @@ class AppUser {
       latitude: asDoubleOrNull(json['latitude']),
       longitude: asDoubleOrNull(json['longitude']),
       extensionService: json['extension_service'],
+      district: json['district'],
+      subcounty: json['subcounty'],
+      village: json['village'],
+      hasUsablePassword: json['has_usable_password'] ?? true,
       roles: (json['roles'] as List<dynamic>? ?? [])
           .map((r) => r['name'].toString())
           .toList(),

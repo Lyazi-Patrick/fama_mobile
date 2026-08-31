@@ -9,7 +9,7 @@ class RoleUpgradeService {
   /// (license, identity_card, profile_photo, supporting_documents) can ride
   /// alongside the text fields in one request.
   Future<void> submit({
-    required String requestedRole, // 'dealer' or 'extension_worker'
+    required String requestedRole, // 'input_dealer' or 'extension_worker'
     String? nin,
     String? extensionService,
     String? briefProfile,

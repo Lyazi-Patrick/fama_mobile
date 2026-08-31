@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/network/asset_url.dart';
-import '../../core/network/launcher.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/marketplace.dart';
 import '../../services/marketplace_service.dart';
@@ -189,39 +188,16 @@ class _BottomActionBar extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: (outlet?.contact != null && outlet!.contact!.isNotEmpty)
-                    ? () => launchPhoneCall(outlet!.contact!)
-                    : () => ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('This outlet has no contact number on file.')),
-                        ),
-                icon: const Icon(Icons.chat, size: 20),
-                label: const Text('Contact Provider'),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                border: Border.all(color: FamaColors.primary, width: 2),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: IconButton(
-                // Whether "buy" means real in-app ordering or just contacting
-                // the outlet is still an open product decision -- this button
-                // is honest about not doing anything yet rather than faking
-                // a cart that doesn't lead anywhere.
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('In-app ordering is coming soon -- use Contact Provider for now.')),
-                ),
-                icon: const Icon(Icons.shopping_cart_outlined, color: FamaColors.primary),
-              ),
-            ),
-          ],
+        child: FilledButton.icon(
+          // Stakeholder decision: no direct outlet contact (call/WhatsApp)
+          // shown to farmers anymore, same reasoning as service requests --
+          // and whether "buy" means real in-app ordering is still an open
+          // product decision. Honest placeholder rather than faking either.
+          onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Ordering through FAMA is coming soon.')),
+          ),
+          icon: const Icon(Icons.shopping_cart_outlined, size: 20),
+          label: const Text('Interested in this product'),
         ),
       ),
     );

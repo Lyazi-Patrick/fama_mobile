@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
+import 'core/theme/app_settings_provider.dart';
 import 'core/theme/fama_theme.dart';
 import 'features/auth/auth_provider.dart';
 import 'features/auth/landing_screen.dart';
@@ -17,13 +18,22 @@ class FamaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => AuthProvider()..bootstrap(),
-      child: MaterialApp(
-        title: 'FAMA',
-        debugShowCheckedModeBanner: false,
-        theme: FamaTheme.light,
-        home: const AuthGate(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthProvider()..bootstrap()),
+        ChangeNotifierProvider(create: (_) => AppSettingsProvider()..load()),
+      ],
+      child: Consumer<AppSettingsProvider>(
+        builder: (context, settings, _) {
+          return MaterialApp(
+            title: 'FAMA',
+            debugShowCheckedModeBanner: false,
+            theme: FamaTheme.light,
+            darkTheme: FamaTheme.dark,
+            themeMode: settings.themeMode,
+            home: const AuthGate(),
+          );
+        },
       ),
     );
   }

@@ -3,7 +3,7 @@ import '../../core/theme/fama_theme.dart';
 import '../../models/service.dart';
 import '../../services/service_api_service.dart';
 import '../marketplace/featured_banner.dart';
-import '../providers/providers_screen.dart';
+import '../service_requests/service_request_form_screen.dart';
 import '../shared/notification_bell.dart';
 
 /// Matches the Stitch "services_list" screen: search bar, a promoted
@@ -92,7 +92,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             const SizedBox(height: 16),
             _NeedCustomPlanCard(
               onRequest: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ProvidersScreen()),
+                MaterialPageRoute(builder: (_) => const ServiceRequestFormScreen()),
               ),
             ),
           ],
@@ -223,7 +223,7 @@ class _NeedCustomPlanCard extends StatelessWidget {
           const SizedBox(height: 16),
           FilledButton(
             onPressed: onRequest,
-            child: const Text('Find a Specialist'),
+            child: const Text('Request a Specialist'),
           ),
         ],
       ),

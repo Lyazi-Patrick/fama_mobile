@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/network/asset_url.dart';
-import '../../core/network/launcher.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/provider.dart';
 import '../../services/provider_service.dart';
@@ -14,8 +13,12 @@ import '../shared/notification_bell.dart';
 /// omitted rather than invented. "Verified Provider" is shown for real,
 /// though: every provider returned by GET /api/providers already has
 /// status=approved, so that badge reflects an actual admin approval, not
-/// a fabricated stat. There's also no "Call" button since WorkerProfile
-/// only stores a WhatsApp number, not a plain phone number.
+/// a fabricated stat.
+///
+/// Stakeholder decision: no direct-contact button (WhatsApp/call) here --
+/// farmers browse read-only and request through FAMA's admin instead, to
+/// protect retention. "Request This Service" goes to a general admin
+/// queue, not to this specific worker.
 class ProviderProfileScreen extends StatefulWidget {
   const ProviderProfileScreen({super.key, required this.providerId});
 
@@ -149,26 +152,23 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 ),
               ],
               const SizedBox(height: 28),
+              // Stakeholder decision: this doesn't request THIS worker
+              // specifically -- it goes into FAMA's admin queue, with a
+              // note about who the farmer was browsing as helpful context
+              // for whoever ends up assigned. No direct-contact button
+              // (WhatsApp) here anymore, by the same decision.
               FilledButton.icon(
                 icon: const Icon(Icons.send_outlined, size: 20),
-                label: const Text('Request Service'),
+                label: const Text('Request This Service'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ServiceRequestFormScreen(
-                      providerUserId: provider.userId,
-                      providerName: provider.name,
+                      suggestedContext: 'I was looking at ${provider.name}\'s profile'
+                          '${provider.extensionService != null ? ' (${provider.extensionService})' : ''}.',
                     ),
                   ),
                 ),
               ),
-              if (provider.whatsappNumber != null && provider.whatsappNumber!.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.chat_bubble_outline, size: 20),
-                  label: Text('WhatsApp ${provider.name.split(' ').first}'),
-                  onPressed: () => launchWhatsApp(provider.whatsappNumber!),
-                ),
-              ],
             ],
           );
         },

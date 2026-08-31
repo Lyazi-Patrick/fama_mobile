@@ -26,21 +26,38 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 24),
-                Text('Welcome back', style: textTheme.headlineLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'Log in to continue to FAMA',
-                  style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
-                ),
-                const SizedBox(height: 32),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Center(
+                          child: ClipOval(
+                            child: Image.asset(
+                              'assets/icon/icon.png',
+                              width: 84,
+                              height: 84,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text('Welcome back', style: textTheme.headlineLarge, textAlign: TextAlign.center),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Log in to continue to FAMA',
+                          textAlign: TextAlign.center,
+                          style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                        ),
+                        const SizedBox(height: 32),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -121,6 +138,23 @@ class _LoginScreenState extends State<LoginScreen> {
                     }
                   },
                 ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    onPressed: auth.isLoading
+                        ? null
+                        : () async {
+                            final ok = await auth.signInWithGoogle(forceAccountPicker: true);
+                            if (ok && context.mounted) {
+                              Navigator.of(context).popUntil((route) => route.isFirst);
+                            }
+                          },
+                    child: Text(
+                      'Not you? Switch Google account',
+                      style: textTheme.bodySmall?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -143,6 +177,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

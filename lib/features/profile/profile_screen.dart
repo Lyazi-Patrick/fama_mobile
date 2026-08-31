@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/fama_theme.dart';
 import '../auth/auth_provider.dart';
+import '../ads/submit_ad_screen.dart';
 import '../my_outlets/my_outlets_screen.dart';
 import '../my_services/my_services_screen.dart';
 import '../role_upgrade/role_upgrade_screen.dart';
+import '../settings/settings_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -17,7 +19,18 @@ class ProfileScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -75,14 +88,18 @@ class ProfileScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const RoleUpgradeScreen()),
               ),
             ),
-          _ProfileTile(
-            icon: Icons.workspace_premium_outlined,
-            title: 'Subscription plans',
-            subtitle: 'Manage your FAMA subscription',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const SubscriptionsScreen()),
+          // Dealers/workers only: subscriptions and ads are monetization
+          // surfaces for people selling something on FAMA, not for a plain
+          // farmer account.
+          if ((user?.isDealer ?? false) || (user?.isExtensionWorker ?? false))
+            _ProfileTile(
+              icon: Icons.workspace_premium_outlined,
+              title: 'Subscription plans',
+              subtitle: 'Manage your FAMA subscription',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SubscriptionsScreen()),
+              ),
             ),
-          ),
           // Dealer-only: farmers who haven't upgraded have nothing to
           // manage here, so this tile simply doesn't appear for them.
           if (user?.isDealer ?? false)
@@ -105,17 +122,15 @@ class ProfileScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const MyServicesScreen()),
               ),
             ),
-          _ProfileTile(
-            icon: Icons.campaign_outlined,
-            title: 'Submit an ad',
-            subtitle: 'Advertise on the FAMA home screen',
-            onTap: () {
-              // TODO: wire to an "Ad Request" form (POST /api/ads).
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Ad submission screen coming soon')),
-              );
-            },
-          ),
+          if ((user?.isDealer ?? false) || (user?.isExtensionWorker ?? false))
+            _ProfileTile(
+              icon: Icons.campaign_outlined,
+              title: 'Submit an ad',
+              subtitle: 'Advertise on the FAMA home screen',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const SubmitAdScreen()),
+              ),
+            ),
           const SizedBox(height: 24),
           const Divider(color: FamaColors.outlineVariant),
           const SizedBox(height: 16),

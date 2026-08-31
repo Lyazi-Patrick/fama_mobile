@@ -17,27 +17,25 @@ class ServiceRequestApiService {
   }
 
   Future<ServiceRequestItem> create({
-    required int extensionWorkerId,
+    int? extensionWorkerId,
     required String description,
   }) async {
     final response = await _dio.post('/service-requests', data: {
-      'extension_worker_id': extensionWorkerId,
+      if (extensionWorkerId != null) 'extension_worker_id': extensionWorkerId,
       'description': description,
     });
     return ServiceRequestItem.fromJson(response.data);
   }
 
-  /// action: 'accept' | 'decline' | 'complete' | 'refer'
+  /// action: 'accept' | 'complete' -- the real status enum only has
+  /// pending/interested/completed, so decline/refer aren't supported
+  /// (they existed in an earlier schema that was reverted).
   Future<ServiceRequestItem> respond({
     required int requestId,
     required String action,
-    String? responseMessage,
-    int? referredToId,
   }) async {
     final response = await _dio.patch('/service-requests/$requestId/respond', data: {
       'action': action,
-      if (responseMessage != null && responseMessage.isNotEmpty) 'response_message': responseMessage,
-      if (referredToId != null) 'referred_to_id': referredToId,
     });
     return ServiceRequestItem.fromJson(response.data);
   }

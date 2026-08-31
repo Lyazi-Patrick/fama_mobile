@@ -2,18 +2,17 @@ import 'package:flutter/material.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../services/service_request_api_service.dart';
 
-/// Mirrors ServiceRequestForm.php: a farmer sends a request to a specific
-/// extension worker (identified by their User id, not their WorkerProfile
-/// id -- see ServiceRequestController@store on the backend).
+/// Stakeholder decision: farmers no longer request a specific extension
+/// worker directly (to protect FAMA's role in the relationship / farmer
+/// retention). This form submits to a general admin queue instead --
+/// an admin assigns a worker afterward. [suggestedContext] optionally
+/// pre-fills the description when the farmer arrived here from browsing
+/// a particular provider's profile, purely as a helpful note for
+/// whoever ends up assigned -- it does not bind the request to them.
 class ServiceRequestFormScreen extends StatefulWidget {
-  const ServiceRequestFormScreen({
-    super.key,
-    required this.providerUserId,
-    required this.providerName,
-  });
+  const ServiceRequestFormScreen({super.key, this.suggestedContext});
 
-  final int providerUserId;
-  final String providerName;
+  final String? suggestedContext;
 
   @override
   State<ServiceRequestFormScreen> createState() => _ServiceRequestFormScreenState();
@@ -21,11 +20,19 @@ class ServiceRequestFormScreen extends StatefulWidget {
 
 class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
   final _service = ServiceRequestApiService();
-  final _descriptionController = TextEditingController();
+  late final TextEditingController _descriptionController;
   final _formKey = GlobalKey<FormState>();
   bool _isSubmitting = false;
   String? _errorMessage;
   bool _submitted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _descriptionController = TextEditingController(
+      text: widget.suggestedContext != null ? '${widget.suggestedContext}\n\n' : '',
+    );
+  }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -34,10 +41,7 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
       _errorMessage = null;
     });
     try {
-      await _service.create(
-        extensionWorkerId: widget.providerUserId,
-        description: _descriptionController.text.trim(),
-      );
+      await _service.create(description: _descriptionController.text.trim());
       setState(() => _submitted = true);
     } catch (e) {
       setState(() => _errorMessage = 'Could not send your request. Please try again.');
@@ -59,10 +63,10 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
               children: [
                 const Icon(Icons.check_circle_outline, color: FamaColors.primary, size: 56),
                 const SizedBox(height: 16),
-                Text('Request sent to ${widget.providerName}', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
+                Text('Request sent to FAMA', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
                 const SizedBox(height: 8),
                 const Text(
-                  "You'll be notified once they respond. You can track this under Requests.",
+                  "Our team will review your request and assign the right specialist. You'll see it under My Requests once someone is assigned.",
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
@@ -78,7 +82,7 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text('Request Service from ${widget.providerName}')),
+      appBar: AppBar(title: const Text('Request a Specialist')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -87,13 +91,10 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Describe what you need help with',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+                Text('Describe what you need help with', style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
                 Text(
-                  'Be specific -- crop type, symptoms, timing -- so ${widget.providerName} can respond well.',
+                  'Be specific -- crop type, symptoms, timing. FAMA will assign a qualified specialist to reach out to you.',
                   style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6)),
                 ),
                 const SizedBox(height: 20),

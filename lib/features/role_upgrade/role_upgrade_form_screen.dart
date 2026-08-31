@@ -4,14 +4,18 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../services/role_upgrade_service.dart';
 
-/// One form, two shapes: 'dealer' and 'extension_worker' need different
+/// One form, two shapes: 'input_dealer' and 'extension_worker' need different
 /// fields, but both submit to the same POST /api/role-upgrade-requests
 /// endpoint with `requested_role` set accordingly (mirrors
 /// DealerUpgradeRequestForm.php / WorkerUpgradeRequestForm.php on the web).
+/// Role value must exactly match the real Spatie role name in your
+/// database ('input_dealer', not 'dealer') -- RequestController.php on
+/// the web calls assignRole($roleUpgradeRequest->requested_role) directly
+/// with whatever string was stored here, no mapping in between.
 class RoleUpgradeFormScreen extends StatefulWidget {
   const RoleUpgradeFormScreen({super.key, required this.role});
 
-  /// 'dealer' or 'extension_worker'
+  /// 'input_dealer' or 'extension_worker'
   final String role;
 
   @override
@@ -34,7 +38,7 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
   String? _errorMessage;
   bool _submitted = false;
 
-  bool get _isDealer => widget.role == 'dealer';
+  bool get _isDealer => widget.role == 'input_dealer';
 
   Future<void> _pickFile(void Function(File) onPicked) async {
     final picker = ImagePicker();

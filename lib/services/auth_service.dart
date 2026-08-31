@@ -43,11 +43,21 @@ class AuthService {
     }
   }
 
+  /// Clears the locally stored token without calling /logout -- used after
+  /// account deletion, where the token is already invalidated server-side.
+  Future<void> clearLocalSession() => _storage.clearToken();
+
   /// Launches the native Google account picker, gets an ID token, and
   /// exchanges it with the Laravel backend for a FAMA session token.
   /// Requires GOOGLE_WEB_CLIENT_ID in .env (see README.md for the full
   /// Google Cloud Console setup this depends on).
-  Future<AppUser> signInWithGoogle() async {
+  ///
+  /// By default this is the fast path: if Google already has a cached
+  /// account for this app, it signs back in with it silently, no picker
+  /// shown. Pass [forceAccountPicker] to sign out first, which makes the
+  /// chooser appear even for a single cached account -- used by the
+  /// "switch account" link on the login screen.
+  Future<AppUser> signInWithGoogle({bool forceAccountPicker = false}) async {
     final serverClientId = dotenv.env['GOOGLE_WEB_CLIENT_ID'];
     if (serverClientId == null || serverClientId.isEmpty) {
       throw StateError(
@@ -57,6 +67,11 @@ class AuthService {
     }
 
     final googleSignIn = GoogleSignIn(serverClientId: serverClientId);
+
+    if (forceAccountPicker) {
+      await googleSignIn.signOut();
+    }
+
     final account = await googleSignIn.signIn();
     if (account == null) {
       // User cancelled the picker -- not an error, just no-op.

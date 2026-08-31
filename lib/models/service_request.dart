@@ -1,12 +1,15 @@
 import '../core/utils/parsing.dart';
 
+/// Real status values from the database: 'pending' | 'interested' | 'completed'.
+/// An earlier richer version of this table (accepted/declined/referred,
+/// response_message, timestamps) was reverted in a migration-consolidation
+/// pass -- this model matches what actually exists now.
 class ServiceRequestItem {
   final int id;
   final int farmerId;
   final int extensionWorkerId;
   final String description;
   final String status;
-  final String? responseMessage;
   final String? farmerName;
   final String? extensionWorkerName;
 
@@ -16,7 +19,6 @@ class ServiceRequestItem {
     required this.extensionWorkerId,
     required this.description,
     required this.status,
-    this.responseMessage,
     this.farmerName,
     this.extensionWorkerName,
   });
@@ -32,7 +34,6 @@ class ServiceRequestItem {
       extensionWorkerId: asInt(json['extension_worker_id']),
       description: json['description'] ?? '',
       status: json['status'] ?? 'pending',
-      responseMessage: json['response_message'],
       farmerName: farmer?['name'],
       extensionWorkerName: worker?['name'],
     );

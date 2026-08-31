@@ -33,7 +33,7 @@ class RoleUpgradeScreen extends StatelessWidget {
               title: 'Become a Dealer',
               description: 'List and sell seeds, tools, fertilizers, and other products through your own outlet.',
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RoleUpgradeFormScreen(role: 'dealer')),
+                MaterialPageRoute(builder: (_) => const RoleUpgradeFormScreen(role: 'input_dealer')),
               ),
             ),
           if (!isDealer && !isExtensionWorker) const SizedBox(height: 12),
