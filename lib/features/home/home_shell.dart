@@ -4,6 +4,7 @@ import '../providers/providers_screen.dart';
 import '../service_requests/service_requests_screen.dart';
 import '../services/services_screen.dart';
 import '../profile/profile_screen.dart';
+import '../assistant/assistant_bubble.dart';
 
 /// Bottom-nav shell shown once the user is logged in. Mirrors the FAMA
 /// website's main sections: marketplace, extension services, find a
@@ -29,7 +30,12 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: _screens),
+      body: Stack(
+        children: [
+          IndexedStack(index: _index, children: _screens),
+          const AssistantBubble(),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
