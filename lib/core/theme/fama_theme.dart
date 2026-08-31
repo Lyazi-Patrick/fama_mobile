@@ -112,4 +112,57 @@ class FamaTheme {
       ),
     );
   }
+
+  /// Dark variant for Material framework chrome (app bars, dialogs, sheets,
+  /// system-drawn surfaces). IMPORTANT: most FAMA screens set their colors
+  /// directly from the FamaColors constants (e.g. `FamaColors.background`)
+  /// rather than reading them from Theme.of(context).colorScheme, so this
+  /// dark theme will correctly re-skin default Material widgets but will
+  /// NOT automatically re-skin custom-built screen backgrounds/containers/
+  /// text that reference FamaColors directly -- those were designed once,
+  /// for light mode. Full dark mode needs each screen migrated from static
+  /// FamaColors.x colors to theme-relative colors; that's a larger,
+  /// separate follow-up. This toggle and theme are real infrastructure,
+  /// just not yet wired through every screen.
+  static ThemeData get dark {
+    final headingFont = GoogleFonts.plusJakartaSans;
+    final bodyFont = GoogleFonts.atkinsonHyperlegible;
+
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: FamaColors.primary,
+      brightness: Brightness.dark,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: colorScheme,
+      textTheme: TextTheme(
+        headlineLarge: headingFont(fontSize: 28, fontWeight: FontWeight.w700, height: 36 / 28),
+        headlineMedium: headingFont(fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20),
+        bodyLarge: bodyFont(fontSize: 18, fontWeight: FontWeight.w400, height: 26 / 18),
+        bodyMedium: bodyFont(fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16),
+        labelLarge: bodyFont(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1),
+        labelSmall: bodyFont(fontSize: 12, fontWeight: FontWeight.w500),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: const StadiumBorder(),
+          textStyle: bodyFont(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(56),
+          shape: const StadiumBorder(),
+          textStyle: bodyFont(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+    );
+  }
 }
