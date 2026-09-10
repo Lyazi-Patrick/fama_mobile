@@ -48,7 +48,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 const SizedBox(height: 8),
                 Text(
                   "Enter the email on your account and we'll send you a link to reset your password.",
-                  style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                  style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                 ),
                 const SizedBox(height: 28),
                 TextFormField(
@@ -62,7 +62,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.primary.withOpacity(0.08),
+                      color: FamaColors.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(_resultMessage!, style: textTheme.bodyMedium),

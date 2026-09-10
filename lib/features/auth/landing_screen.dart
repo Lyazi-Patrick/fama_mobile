@@ -25,7 +25,7 @@ class LandingScreen extends StatelessWidget {
                 width: 140,
                 height: 140,
                 decoration: BoxDecoration(
-                  color: FamaColors.primaryContainer.withOpacity(0.15),
+                  color: FamaColors.primaryContainer.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.eco, size: 72, color: FamaColors.primary),
@@ -35,7 +35,7 @@ class LandingScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'Connecting farmers, extension workers,\nand dealers across Uganda',
-                style: textTheme.bodyLarge?.copyWith(color: FamaColors.onBackground.withOpacity(0.7)),
+                style: textTheme.bodyLarge?.copyWith(color: FamaColors.onBackground.withValues(alpha: 0.7)),
                 textAlign: TextAlign.center,
               ),
               const Spacer(flex: 3),

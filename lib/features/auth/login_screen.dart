@@ -55,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Text(
                           'Log in to continue to FAMA',
                           textAlign: TextAlign.center,
-                          style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                          style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                         ),
                         const SizedBox(height: 32),
                 TextFormField(
@@ -92,9 +92,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.error.withOpacity(0.08),
+                      color: FamaColors.error.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: FamaColors.error.withOpacity(0.3)),
+                      border: Border.all(color: FamaColors.error.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       auth.errorMessage!,
@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                     child: Text(
                       'Not you? Switch Google account',
-                      style: textTheme.bodySmall?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                      style: textTheme.bodySmall?.copyWith(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                     ),
                   ),
                 ),

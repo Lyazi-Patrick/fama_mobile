@@ -39,7 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Join farmers, dealers, and extension workers on FAMA',
-                  style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withOpacity(0.6)),
+                  style: textTheme.bodyMedium?.copyWith(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                 ),
                 const SizedBox(height: 28),
                 TextFormField(
@@ -87,9 +87,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.error.withOpacity(0.08),
+                      color: FamaColors.error.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: FamaColors.error.withOpacity(0.3)),
+                      border: Border.all(color: FamaColors.error.withValues(alpha: 0.3)),
                     ),
                     child: Text(
                       auth.errorMessage!,
