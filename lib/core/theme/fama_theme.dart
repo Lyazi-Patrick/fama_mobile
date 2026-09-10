@@ -34,10 +34,10 @@ class FamaTheme {
     // "Atkinson Hyperlegible" is the closest Google Fonts match to the
     // design system's "Atkinson Hyperlegible Next" (built for readability
     // at a glance -- useful for users on budget/low-res screens).
-    final headingFont = GoogleFonts.plusJakartaSans;
-    final bodyFont = GoogleFonts.atkinsonHyperlegible;
+    const headingFont = GoogleFonts.plusJakartaSans;
+    const bodyFont = GoogleFonts.atkinsonHyperlegible;
 
-    final colorScheme = const ColorScheme.light(
+    const colorScheme = ColorScheme.light(
       primary: FamaColors.primary,
       onPrimary: FamaColors.onPrimary,
       primaryContainer: FamaColors.primaryContainer,
@@ -125,8 +125,8 @@ class FamaTheme {
   /// separate follow-up. This toggle and theme are real infrastructure,
   /// just not yet wired through every screen.
   static ThemeData get dark {
-    final headingFont = GoogleFonts.plusJakartaSans;
-    final bodyFont = GoogleFonts.atkinsonHyperlegible;
+    const headingFont = GoogleFonts.plusJakartaSans;
+    const bodyFont = GoogleFonts.atkinsonHyperlegible;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: FamaColors.primary,
