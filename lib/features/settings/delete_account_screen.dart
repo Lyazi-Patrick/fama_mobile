@@ -73,9 +73,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: FamaColors.error.withOpacity(0.08),
+                color: FamaColors.error.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: FamaColors.error.withOpacity(0.3)),
+                border: Border.all(color: FamaColors.error.withValues(alpha: 0.3)),
               ),
               child: const Text(
                 'This permanently deletes your FAMA account, including your profile, '

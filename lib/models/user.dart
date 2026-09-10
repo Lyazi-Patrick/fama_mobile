@@ -4,6 +4,7 @@ class AppUser {
   final int id;
   final String name;
   final String email;
+  final String? phone;
   final double? latitude;
   final double? longitude;
   final String? extensionService;
@@ -17,6 +18,7 @@ class AppUser {
     required this.id,
     required this.name,
     required this.email,
+    this.phone,
     this.latitude,
     this.longitude,
     this.extensionService,
@@ -36,6 +38,7 @@ class AppUser {
       id: asInt(json['id']),
       name: json['name'] ?? '',
       email: json['email'] ?? '',
+      phone: json['phone'],
       latitude: asDoubleOrNull(json['latitude']),
       longitude: asDoubleOrNull(json['longitude']),
       extensionService: json['extension_service'],

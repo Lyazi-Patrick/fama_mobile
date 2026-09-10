@@ -6,12 +6,14 @@ class AccountApiService {
 
   Future<AppUser> updateProfile({
     required String name,
+    String? phone,
     String? district,
     String? subcounty,
     String? village,
   }) async {
     final response = await _dio.put('/account/profile', data: {
       'name': name,
+      'phone': phone,
       'district': district,
       'subcounty': subcounty,
       'village': village,

@@ -94,7 +94,7 @@ class _SectionLabel extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: FamaColors.onBackground.withOpacity(0.5),
+          color: FamaColors.onBackground.withValues(alpha: 0.5),
           letterSpacing: 0.5,
         ),
       ),

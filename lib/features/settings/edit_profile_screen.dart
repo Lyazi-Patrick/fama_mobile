@@ -14,6 +14,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   final _service = AccountApiService();
   late final TextEditingController _nameController;
+  late final TextEditingController _phoneController;
   late final TextEditingController _districtController;
   late final TextEditingController _subcountyController;
   late final TextEditingController _villageController;
@@ -25,6 +26,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     final user = context.read<AuthProvider>().user;
     _nameController = TextEditingController(text: user?.name ?? '');
+    _phoneController = TextEditingController(text: user?.phone ?? '');
     _districtController = TextEditingController(text: user?.district ?? '');
     _subcountyController = TextEditingController(text: user?.subcounty ?? '');
     _villageController = TextEditingController(text: user?.village ?? '');
@@ -33,6 +35,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _phoneController.dispose();
     _districtController.dispose();
     _subcountyController.dispose();
     _villageController.dispose();
@@ -48,6 +51,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final updated = await _service.updateProfile(
         name: _nameController.text.trim(),
+        phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
         district: _districtController.text.trim().isEmpty ? null : _districtController.text.trim(),
         subcounty: _subcountyController.text.trim().isEmpty ? null : _subcountyController.text.trim(),
         village: _villageController.text.trim().isEmpty ? null : _villageController.text.trim(),
@@ -78,6 +82,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: 'Name'),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Phone number',
+                  helperText: 'Used to connect your calls with an assigned specialist -- your number is never shown to them directly.',
+                  helperMaxLines: 2,
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
