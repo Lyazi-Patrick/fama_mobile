@@ -8,3 +8,5 @@ build/
 android/local.properties
 ios/Flutter/Flutter.podspec
 .env
+
+android/.kotlin/
