@@ -119,7 +119,7 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
                   _isDealer
                       ? 'Tell us about your business so we can verify and approve your dealer account.'
                       : 'Tell us about your expertise so farmers can find and trust you.',
-                  style: TextStyle(color: FamaColors.onBackground.withOpacity(0.7)),
+                  style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.7)),
                 ),
                 const SizedBox(height: 24),
                 TextFormField(
@@ -157,7 +157,7 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Clear photos of each document. These are reviewed by our team before approval.',
-                  style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 13),
+                  style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 13),
                 ),
                 const SizedBox(height: 12),
                 _FilePickerTile(
@@ -185,7 +185,7 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.error.withOpacity(0.08),
+                      color: FamaColors.error.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(_errorMessage!, style: const TextStyle(color: FamaColors.error)),
@@ -224,7 +224,7 @@ class _FilePickerTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [

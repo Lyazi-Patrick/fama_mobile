@@ -87,7 +87,7 @@ class _RoleCard extends StatelessWidget {
       color: FamaColors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: FamaColors.outlineVariant.withOpacity(0.4)),
+        side: BorderSide(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
@@ -101,7 +101,7 @@ class _RoleCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: FamaColors.primaryContainer.withOpacity(0.15),
+                  color: FamaColors.primaryContainer.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, color: FamaColors.primary, size: 28),
@@ -113,7 +113,7 @@ class _RoleCard extends StatelessWidget {
                   children: [
                     Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                     const SizedBox(height: 4),
-                    Text(description, style: TextStyle(color: FamaColors.onBackground.withOpacity(0.65))),
+                    Text(description, style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.65))),
                   ],
                 ),
               ),
