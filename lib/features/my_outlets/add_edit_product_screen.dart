@@ -165,7 +165,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                   Text(
                     'New products are reviewed before they appear in the marketplace.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 12),
+                    style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 12),
                   ),
                 ],
               ],

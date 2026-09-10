@@ -140,7 +140,7 @@ class _ServiceManagementRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -163,7 +163,7 @@ class _ServiceManagementRow extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(top: 2),
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: statusColor.withOpacity(0.12), borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: statusColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
                   child: Text(service.status, style: TextStyle(fontSize: 10, color: statusColor, fontWeight: FontWeight.w600)),
                 ),
               ],

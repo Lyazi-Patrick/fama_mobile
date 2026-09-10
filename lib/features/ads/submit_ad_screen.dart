@@ -93,7 +93,7 @@ class _SubmitAdScreenState extends State<SubmitAdScreen> {
               children: [
                 Text(
                   'Your ad will appear in the promoted banner shown on the Marketplace and Services screens, once approved.',
-                  style: TextStyle(color: FamaColors.onBackground.withOpacity(0.7)),
+                  style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.7)),
                 ),
                 const SizedBox(height: 20),
                 GestureDetector(
@@ -136,7 +136,7 @@ class _SubmitAdScreenState extends State<SubmitAdScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.error.withOpacity(0.08),
+                      color: FamaColors.error.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(_errorMessage!, style: const TextStyle(color: FamaColors.error)),

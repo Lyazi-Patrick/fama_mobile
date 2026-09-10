@@ -143,7 +143,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                   Text(
                     'New services are reviewed before they appear publicly.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 12),
+                    style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 12),
                   ),
                 ],
               ],

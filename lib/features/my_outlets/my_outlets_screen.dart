@@ -92,7 +92,7 @@ class _OutletManagementCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: ExpansionTile(
         shape: const RoundedRectangleBorder(side: BorderSide.none),
@@ -101,7 +101,7 @@ class _OutletManagementCard extends StatelessWidget {
         leading: Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(color: FamaColors.primaryContainer.withOpacity(0.15), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: FamaColors.primaryContainer.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),
           child: const Icon(Icons.storefront, color: FamaColors.primary),
         ),
         children: [
@@ -241,7 +241,7 @@ class _StatusChip extends StatelessWidget {
     final color = status == 'approved' ? FamaColors.primary : (status == 'rejected' ? FamaColors.error : FamaColors.outline);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
       child: Text(status, style: TextStyle(fontSize: 10, color: color, fontWeight: FontWeight.w600)),
     );
   }

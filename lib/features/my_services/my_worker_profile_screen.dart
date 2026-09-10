@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/network/asset_url.dart';
 import '../../core/theme/fama_theme.dart';
-import '../../models/provider.dart';
 import '../../services/provider_service.dart';
 import '../shared/tag_multi_select.dart';
 
