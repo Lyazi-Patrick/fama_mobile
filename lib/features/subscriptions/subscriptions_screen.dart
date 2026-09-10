@@ -52,7 +52,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
                   margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: FamaColors.primary.withOpacity(0.08),
+                    color: FamaColors.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
@@ -117,7 +117,7 @@ class _PlanCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +131,7 @@ class _PlanCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: FamaColors.secondaryContainer.withOpacity(0.2),
+                  color: FamaColors.secondaryContainer.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
@@ -143,7 +143,7 @@ class _PlanCard extends StatelessWidget {
           ),
           if (plan.description != null) ...[
             const SizedBox(height: 8),
-            Text(plan.description!, style: TextStyle(color: FamaColors.onBackground.withOpacity(0.65))),
+            Text(plan.description!, style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.65))),
           ],
           const SizedBox(height: 14),
           Row(
@@ -157,7 +157,7 @@ class _PlanCard extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, color: FamaColors.primary),
                   ),
                   if (plan.duration != null)
-                    Text('per ${plan.duration}', style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 12)),
+                    Text('per ${plan.duration}', style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 12)),
                 ],
               ),
               FilledButton(

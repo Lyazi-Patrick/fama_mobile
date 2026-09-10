@@ -73,7 +73,7 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
     );
   }
 
-  Future<List<Outlet>> _loadOutlets({String? search}) {
+  Future<List<Outlet>> _loadOutlets() {
     // OutletController@index doesn't take a search param today -- filtering
     // outlets by name client-side keeps this screen simple for now.
     return _marketplaceService.fetchOutlets(lat: _myPosition?.latitude, lng: _myPosition?.longitude);
@@ -300,7 +300,7 @@ class _ProviderCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: FamaColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+          border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,7 +332,7 @@ class _ProviderCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      _EntityBadge(label: 'Provider', color: FamaColors.primary),
+                      const _EntityBadge(label: 'Provider', color: FamaColors.primary),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(provider.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16), overflow: TextOverflow.ellipsis),
@@ -344,7 +344,7 @@ class _ProviderCard extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
                         [provider.extensionService, if (distanceKm != null) '${distanceKm!.toStringAsFixed(1)} km away'].join(' • '),
-                        style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 13),
+                        style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 13),
                       ),
                     ),
                   if (provider.tags.isNotEmpty)
@@ -391,7 +391,7 @@ class _OutletCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: FamaColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+          border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,7 +400,7 @@ class _OutletCard extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: FamaColors.secondaryContainer.withOpacity(0.15),
+                color: FamaColors.secondaryContainer.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(Icons.storefront, color: FamaColors.secondary),
@@ -412,7 +412,7 @@ class _OutletCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      _EntityBadge(label: 'Outlet', color: FamaColors.secondary),
+                      const _EntityBadge(label: 'Outlet', color: FamaColors.secondary),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(outlet.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16), overflow: TextOverflow.ellipsis),
@@ -425,7 +425,7 @@ class _OutletCard extends StatelessWidget {
                       distanceKm != null ? '${distanceKm!.toStringAsFixed(1)} km away' : (outlet.description ?? ''),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 13),
+                      style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 13),
                     ),
                   ),
                 ],
@@ -448,7 +448,7 @@ class _EntityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(color: color.withOpacity(0.12), borderRadius: BorderRadius.circular(4)),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
       child: Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: color)),
     );
   }

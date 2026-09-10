@@ -38,7 +38,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 32,
-                backgroundColor: FamaColors.primaryContainer.withOpacity(0.2),
+                backgroundColor: FamaColors.primaryContainer.withValues(alpha: 0.2),
                 child: Text(
                   (user?.name.isNotEmpty ?? false) ? user!.name[0].toUpperCase() : '?',
                   style: textTheme.headlineMedium?.copyWith(color: FamaColors.primary),
@@ -59,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                           children: user!.roles
                               .map((r) => Chip(
                                     label: Text(r, style: const TextStyle(fontSize: 12)),
-                                    backgroundColor: FamaColors.primaryContainer.withOpacity(0.15),
+                                    backgroundColor: FamaColors.primaryContainer.withValues(alpha: 0.15),
                                     side: BorderSide.none,
                                     padding: EdgeInsets.zero,
                                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -170,7 +170,7 @@ class _ProfileTile extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: FamaColors.primaryContainer.withOpacity(0.15),
+          backgroundColor: FamaColors.primaryContainer.withValues(alpha: 0.15),
           child: Icon(icon, color: FamaColors.primary),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),

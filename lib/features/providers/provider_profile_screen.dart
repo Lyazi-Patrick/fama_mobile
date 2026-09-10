@@ -120,7 +120,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               ],
               if (provider.tags.isNotEmpty) ...[
                 const SizedBox(height: 20),
-                Text('SPECIALIZATIONS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: FamaColors.onBackground.withOpacity(0.6), letterSpacing: 0.5)),
+                Text('SPECIALIZATIONS', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: FamaColors.onBackground.withValues(alpha: 0.6), letterSpacing: 0.5)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -129,7 +129,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
-                        color: FamaColors.primaryContainer.withOpacity(0.15),
+                        color: FamaColors.primaryContainer.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(tag, style: const TextStyle(color: FamaColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
@@ -139,7 +139,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               ],
               if (aboutText != null && aboutText.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Text('ABOUT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: FamaColors.onBackground.withOpacity(0.6), letterSpacing: 0.5)),
+                Text('ABOUT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: FamaColors.onBackground.withValues(alpha: 0.6), letterSpacing: 0.5)),
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
