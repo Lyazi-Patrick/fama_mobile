@@ -67,7 +67,7 @@ class _OutletDetailScreenState extends State<OutletDetailScreen> {
                   child: Container(
                     height: 160,
                     width: double.infinity,
-                    color: FamaColors.primaryContainer.withOpacity(0.2),
+                    color: FamaColors.primaryContainer.withValues(alpha: 0.2),
                     child: const Icon(Icons.storefront, size: 56, color: FamaColors.primary),
                   ),
                 ),
@@ -184,7 +184,7 @@ class _OutletProductRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: FamaColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+          border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [

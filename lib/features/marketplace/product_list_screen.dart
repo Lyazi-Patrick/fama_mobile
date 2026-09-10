@@ -272,7 +272,7 @@ class _ProductCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: FamaColors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.4)),
+          border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -315,7 +315,7 @@ class _ProductCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             margin: const EdgeInsets.only(bottom: 6),
                             decoration: BoxDecoration(
-                              color: FamaColors.primaryContainer.withOpacity(0.15),
+                              color: FamaColors.primaryContainer.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(

@@ -82,7 +82,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                               margin: const EdgeInsets.only(bottom: 10),
                               decoration: BoxDecoration(
-                                color: FamaColors.primaryContainer.withOpacity(0.15),
+                                color: FamaColors.primaryContainer.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -156,7 +156,7 @@ class _OutletCard extends StatelessWidget {
                     outlet.description!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6), fontSize: 13),
+                    style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 13),
                   ),
               ],
             ),
@@ -183,7 +183,7 @@ class _BottomActionBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
       decoration: BoxDecoration(
-        color: FamaColors.background.withOpacity(0.96),
+        color: FamaColors.background.withValues(alpha: 0.96),
         border: const Border(top: BorderSide(color: FamaColors.outlineVariant)),
       ),
       child: SafeArea(
