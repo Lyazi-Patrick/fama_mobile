@@ -141,7 +141,7 @@ class _ServiceRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +171,7 @@ class _ServiceRow extends StatelessWidget {
                     service.description!,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: FamaColors.onBackground.withOpacity(0.65), fontSize: 13),
+                    style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.65), fontSize: 13),
                   ),
                 ],
                 if (service.tags.isNotEmpty) ...[
@@ -205,9 +205,9 @@ class _NeedCustomPlanCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: FamaColors.primary.withOpacity(0.05),
+        color: FamaColors.primary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FamaColors.primary.withOpacity(0.2), width: 1.5),
+        border: Border.all(color: FamaColors.primary.withValues(alpha: 0.2), width: 1.5),
       ),
       child: Column(
         children: [
@@ -218,7 +218,7 @@ class _NeedCustomPlanCard extends StatelessWidget {
           Text(
             'Speak to a specialist for a tailor-made farm strategy.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: FamaColors.onBackground.withOpacity(0.65)),
+            style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.65)),
           ),
           const SizedBox(height: 16),
           FilledButton(

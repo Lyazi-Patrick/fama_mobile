@@ -5,6 +5,7 @@ import '../../models/service_request.dart';
 import '../../services/service_request_api_service.dart';
 import '../auth/auth_provider.dart';
 import '../shared/notification_bell.dart';
+import 'service_request_detail_screen.dart';
 
 /// Mirrors MyServiceRequests.php (farmer view) and
 /// IncomingServiceRequests.php (extension worker view). The Incoming tab
@@ -124,7 +125,15 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
             itemCount: requests.length,
             itemBuilder: (context, index) {
               final r = requests[index];
-              return Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => ServiceRequestDetailScreen(request: r)),
+                  );
+                  setState(() => _future = _service.fetchMine());
+                },
+                child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -155,6 +164,7 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
                     Text(r.description, maxLines: 3, overflow: TextOverflow.ellipsis),
                   ],
                 ),
+                ),
               );
             },
           );
@@ -182,19 +192,6 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
   }
 
   void _reload() => setState(() => _future = _service.fetchIncoming());
-
-  Future<void> _act(ServiceRequestItem request, String action) async {
-    try {
-      await _service.respond(requestId: request.id, action: action);
-      _reload();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not update this request: $e')),
-        );
-      }
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -226,8 +223,15 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
             itemBuilder: (context, index) {
               final r = requests[index];
               final isPending = r.status == 'pending';
-              final isInterested = r.status == 'interested';
-              return Container(
+              return InkWell(
+                borderRadius: BorderRadius.circular(14),
+                onTap: () async {
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => ServiceRequestDetailScreen(request: r)),
+                  );
+                  _reload();
+                },
+                child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -249,28 +253,15 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
                     ),
                     const SizedBox(height: 6),
                     Text(r.description),
-                    if (isPending || isInterested) ...[
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          if (isPending)
-                            FilledButton(
-                              style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
-                              onPressed: () => _act(r, 'accept'),
-                              child: const Text('Express Interest'),
-                            ),
-                          if (isInterested)
-                            FilledButton(
-                              style: FilledButton.styleFrom(minimumSize: const Size(0, 36)),
-                              onPressed: () => _act(r, 'complete'),
-                              child: const Text('Mark Complete'),
-                            ),
-                        ],
+                    if (isPending) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Tap to set your price',
+                        style: TextStyle(color: FamaColors.primary, fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                     ],
                   ],
+                ),
                 ),
               );
             },

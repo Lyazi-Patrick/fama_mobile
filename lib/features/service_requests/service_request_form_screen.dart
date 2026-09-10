@@ -95,7 +95,7 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Be specific -- crop type, symptoms, timing. FAMA will assign a qualified specialist to reach out to you.',
-                  style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6)),
+                  style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                 ),
                 const SizedBox(height: 20),
                 TextFormField(
@@ -112,7 +112,7 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: FamaColors.error.withOpacity(0.08),
+                      color: FamaColors.error.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(_errorMessage!, style: const TextStyle(color: FamaColors.error)),

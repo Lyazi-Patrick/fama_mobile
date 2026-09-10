@@ -10,6 +10,8 @@ class ServiceRequestItem {
   final int extensionWorkerId;
   final String description;
   final String status;
+  final double? agreedAmount;
+  final DateTime? completedAt;
   final String? farmerName;
   final String? extensionWorkerName;
 
@@ -19,6 +21,8 @@ class ServiceRequestItem {
     required this.extensionWorkerId,
     required this.description,
     required this.status,
+    this.agreedAmount,
+    this.completedAt,
     this.farmerName,
     this.extensionWorkerName,
   });
@@ -34,6 +38,8 @@ class ServiceRequestItem {
       extensionWorkerId: asInt(json['extension_worker_id']),
       description: json['description'] ?? '',
       status: json['status'] ?? 'pending',
+      agreedAmount: asDoubleOrNull(json['agreed_amount']),
+      completedAt: json['completed_at'] != null ? DateTime.tryParse(json['completed_at']) : null,
       farmerName: farmer?['name'],
       extensionWorkerName: worker?['name'],
     );
