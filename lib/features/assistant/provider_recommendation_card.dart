@@ -57,7 +57,7 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.4)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +80,7 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
                     if (p.specialization != null)
                       Text(
                         p.specialization!,
-                        style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withOpacity(0.6)),
+                        style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.6)),
                       ),
                   ],
                 ),
@@ -89,7 +89,7 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: FamaColors.secondaryContainer.withOpacity(0.15),
+                    color: FamaColors.secondaryContainer.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(

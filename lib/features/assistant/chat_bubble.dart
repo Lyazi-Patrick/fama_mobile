@@ -14,7 +14,7 @@ class ChatBubble extends StatelessWidget {
     final isUser = message.role == ChatRole.user;
 
     final bubbleColor = message.isError
-        ? FamaColors.error.withOpacity(0.1)
+        ? FamaColors.error.withValues(alpha: 0.1)
         : isUser
             ? FamaColors.primary
             : FamaColors.surfaceContainerLow;
@@ -71,9 +71,9 @@ class TypingBubble extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: FamaColors.surfaceContainerLow,
-          borderRadius: const BorderRadius.only(
+          borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
             bottomRight: Radius.circular(16),

@@ -68,15 +68,15 @@ class _AssistantChatViewState extends State<_AssistantChatView> {
     return Scaffold(
       backgroundColor: FamaColors.background,
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 16,
               backgroundColor: FamaColors.primary,
               child: Icon(Icons.eco, size: 18, color: FamaColors.onPrimary),
             ),
-            const SizedBox(width: 10),
-            const Text('Ask FAMA'),
+            SizedBox(width: 10),
+            Text('Ask FAMA'),
           ],
         ),
         actions: [
@@ -129,7 +129,7 @@ class _Composer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: FamaColors.outlineVariant.withOpacity(0.4))),
+        border: Border(top: BorderSide(color: FamaColors.outlineVariant.withValues(alpha: 0.4))),
       ),
       child: Row(
         children: [
