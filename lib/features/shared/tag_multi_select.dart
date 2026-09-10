@@ -57,7 +57,7 @@ class _TagMultiSelectState extends State<TagMultiSelect> {
                 }
                 widget.onChanged(updated);
               },
-              selectedColor: FamaColors.primaryContainer.withOpacity(0.3),
+              selectedColor: FamaColors.primaryContainer.withValues(alpha: 0.3),
               checkmarkColor: FamaColors.primary,
               side: BorderSide(color: selected ? FamaColors.primary : FamaColors.outlineVariant),
             );

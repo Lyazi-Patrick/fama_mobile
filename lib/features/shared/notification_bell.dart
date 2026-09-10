@@ -131,14 +131,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     padding: const EdgeInsets.all(32),
                     child: Column(
                       children: [
-                        Icon(Icons.notifications_none_outlined, size: 56, color: FamaColors.outline),
+                        const Icon(Icons.notifications_none_outlined, size: 56, color: FamaColors.outline),
                         const SizedBox(height: 16),
                         Text('No notifications yet', style: Theme.of(context).textTheme.headlineMedium),
                         const SizedBox(height: 8),
                         Text(
                           "You'll see updates about your requests, listings, and applications here.",
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: FamaColors.onBackground.withOpacity(0.6)),
+                          style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6)),
                         ),
                       ],
                     ),
@@ -193,14 +193,14 @@ class _NotificationTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        color: item.isRead ? Colors.transparent : FamaColors.primary.withOpacity(0.04),
+        color: item.isRead ? Colors.transparent : FamaColors.primary.withValues(alpha: 0.04),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: style.color.withOpacity(0.12), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: style.color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)),
               child: Icon(style.icon, color: style.color, size: 20),
             ),
             const SizedBox(width: 12),
@@ -218,7 +218,7 @@ class _NotificationTile extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     _relativeTime(item.createdAt),
-                    style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withOpacity(0.5)),
+                    style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.5)),
                   ),
                 ],
               ),
