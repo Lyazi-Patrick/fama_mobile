@@ -6,6 +6,8 @@ import '../storage/secure_storage.dart';
 /// Attaches the Sanctum bearer token automatically once logged in, and
 /// clears it automatically on a 401 (mirrors session expiry on the web).
 class ApiClient {
+  void Function()? onUnauthorized;
+
   ApiClient._internal() {
     _dio = Dio(BaseOptions(
       baseUrl: dotenv.env['API_BASE_URL'] ?? 'http://10.0.2.2:8000/api',
@@ -25,8 +27,7 @@ class ApiClient {
       onError: (error, handler) async {
         if (error.response?.statusCode == 401) {
           await _storage.clearToken();
-          // TODO: notify an AuthProvider listener to route back to /login
-          // once you wire up navigation-on-logout (see AuthProvider.logout).
+          onUnauthorized?.call();
         }
         handler.next(error);
       },

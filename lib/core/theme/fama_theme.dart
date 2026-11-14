@@ -5,28 +5,29 @@ import 'package:google_fonts/google_fonts.dart';
 /// stitch_fama_agricultural_platform_ui_kit/fama_agricultural_design_system/DESIGN.md
 /// so every screen — generated or hand-built — looks like one app.
 class FamaColors {
-  static const primary = Color(0xFF0D631B);
+  // Official FAMA Uganda Brand Colors
+  static const primary = Color(0xFF0C6655); // Forest Green
   static const onPrimary = Color(0xFFFFFFFF);
-  static const primaryContainer = Color(0xFF2E7D32);
-  static const onPrimaryContainer = Color(0xFFCBFFC2);
+  static const primaryContainer = Color(0xFF004C3F); // Dark Forest Green
+  static const onPrimaryContainer = Color(0xFFE2F4EE);
 
-  static const secondary = Color(0xFF964900); // "Harvest Gold" family
+  static const secondary = Color(0xFFFE932C); // Amber Gold
   static const onSecondary = Color(0xFFFFFFFF);
-  static const secondaryContainer = Color(0xFFFE851F);
-  static const onSecondaryContainer = Color(0xFF612D00);
+  static const secondaryContainer = Color(0xFFFFF0E0);
+  static const onSecondaryContainer = Color(0xFF6B3600);
 
-  static const tertiary = Color(0xFF6D4E45); // "Earth Brown"
+  static const tertiary = Color(0xFF5D4037); // Earth Brown
   static const onTertiary = Color(0xFFFFFFFF);
 
   static const error = Color(0xFFBA1A1A);
   static const onError = Color(0xFFFFFFFF);
 
-  static const background = Color(0xFFFBF9F5); // "Warm Parchment"
+  static const background = Color(0xFFF9F9FF); // Clean Off-White
   static const onBackground = Color(0xFF1B1C1A);
-  static const surfaceContainerLow = Color(0xFFF5F3EF);
-  static const surfaceContainer = Color(0xFFEFEEEA);
+  static const surfaceContainerLow = Color(0xFFF0F1F8);
+  static const surfaceContainer = Color(0xFFE8EAF3);
   static const outline = Color(0xFF707A6C);
-  static const outlineVariant = Color(0xFFBFCABA);
+  static const outlineVariant = Color(0xFFCBD2C8);
 }
 
 class FamaTheme {

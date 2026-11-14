@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../core/network/api_client.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
 
@@ -38,6 +39,12 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 /// this class (see main.dart) so any screen can read `context.watch<AuthProvider>()`.
 class AuthProvider extends ChangeNotifier {
   final _authService = AuthService();
+
+  AuthProvider() {
+    ApiClient.instance.onUnauthorized = () {
+      logoutLocally();
+    };
+  }
 
   AuthStatus status = AuthStatus.unknown;
   AppUser? user;
