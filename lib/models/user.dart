@@ -32,6 +32,7 @@ class AppUser {
   bool get isDealer => roles.contains('input_dealer');
   bool get isExtensionWorker => roles.contains('extension_worker');
   bool get isFarmer => roles.contains('farmer') || roles.isEmpty;
+  bool get isAdmin => roles.contains('admin');
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
     return AppUser(

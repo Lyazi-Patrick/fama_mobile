@@ -3,14 +3,14 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../storage/secure_storage.dart';
 
 /// Single Dio instance shared by every feature's service class.
-/// Attaches the Sanctum bearer token automatically once logged in, and
-/// clears it automatically on a 401 (mirrors session expiry on the web).
+/// Attaches the Sanctum bearer token and active X-Locale automatically.
 class ApiClient {
   void Function()? onUnauthorized;
+  String locale = 'en';
 
   ApiClient._internal() {
     _dio = Dio(BaseOptions(
-      baseUrl: dotenv.env['API_BASE_URL'] ?? 'http://10.0.2.2:8000/api',
+      baseUrl: dotenv.env['API_BASE_URL'] ?? 'http://127.0.0.1:8000/api',
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Accept': 'application/json'},
@@ -22,6 +22,7 @@ class ApiClient {
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
+        options.headers['X-Locale'] = locale;
         handler.next(options);
       },
       onError: (error, handler) async {

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../features/auth/auth_provider.dart';
 import '../../services/account_api_service.dart';
-import '../auth/landing_screen.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -36,6 +35,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       return;
     }
 
+    final auth = context.read<AuthProvider>();
     setState(() {
       _deleting = true;
       _error = null;
@@ -45,13 +45,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       await _service.deleteAccount(
         password: hasUsablePassword ? _passwordController.text : null,
       );
-      if (!mounted) return;
-      await context.read<AuthProvider>().logoutLocally();
-      if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const LandingScreen()),
-        (route) => false,
-      );
+      // logoutLocally() now clears the session and pops every pushed route,
+      // revealing the landing screen rebuilt by AuthGate.
+      await auth.logoutLocally();
     } catch (e) {
       setState(() => _error = 'Password is incorrect, or something went wrong. Please try again.');
     } finally {

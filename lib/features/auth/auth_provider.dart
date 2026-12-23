@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import '../../core/navigation/app_navigator.dart';
 import '../../core/network/api_client.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -62,12 +63,12 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> login(String email, String password) async {
+  Future<bool> login(String email, String password, {bool remember = false}) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
     try {
-      user = await _authService.login(email, password);
+      user = await _authService.login(email, password, remember: remember);
       status = AuthStatus.authenticated;
       return true;
     } catch (e) {
@@ -132,10 +133,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    await _authService.logout();
-    user = null;
-    status = AuthStatus.unauthenticated;
-    notifyListeners();
+    try {
+      await _authService.logout();
+    } finally {
+      _finishLogout();
+    }
   }
 
   /// Updates the in-memory user after a profile edit succeeds, without a
@@ -149,9 +151,20 @@ class AuthProvider extends ChangeNotifier {
   /// gone server-side, so this just clears local state and the stored
   /// token without calling the (now pointless) /logout endpoint.
   Future<void> logoutLocally() async {
-    await _authService.clearLocalSession();
+    try {
+      await _authService.clearLocalSession();
+    } finally {
+      _finishLogout();
+    }
+  }
+
+  /// Clears auth state and removes any screens pushed above `AuthGate`.
+  /// Without the navigator reset the user would stay on the screen they
+  /// logged out from until they pressed the back arrow.
+  void _finishLogout() {
     user = null;
     status = AuthStatus.unauthenticated;
     notifyListeners();
+    appNavigatorKey.currentState?.popUntil((route) => route.isFirst);
   }
 }

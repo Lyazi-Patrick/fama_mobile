@@ -8,10 +8,11 @@ class AuthService {
   final _dio = ApiClient.instance.dio;
   final _storage = SecureStorage();
 
-  Future<AppUser> login(String email, String password) async {
+  Future<AppUser> login(String email, String password, {bool remember = false}) async {
     final response = await _dio.post('/login', data: {
       'email': email,
       'password': password,
+      if (remember) 'remember': true,
     });
     await _storage.saveToken(response.data['token']);
     return AppUser.fromJson(response.data['user']);
@@ -38,6 +39,9 @@ class AuthService {
   Future<void> logout() async {
     try {
       await _dio.post('/logout');
+    } catch (_) {
+      // Best-effort server-side revocation. A failed request must not stop
+      // the app from clearing the local session and returning to landing.
     } finally {
       await _storage.clearToken();
     }
