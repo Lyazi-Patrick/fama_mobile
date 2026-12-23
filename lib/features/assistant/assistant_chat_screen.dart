@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/fama_theme.dart';
 import 'assistant_chat_provider.dart';
 import 'assistant_history_screen.dart';
@@ -68,24 +69,29 @@ class _AssistantChatViewState extends State<_AssistantChatView> {
     return Scaffold(
       backgroundColor: FamaColors.background,
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               radius: 16,
               backgroundColor: FamaColors.primary,
               child: Icon(Icons.eco, size: 18, color: FamaColors.onPrimary),
             ),
-            SizedBox(width: 10),
-            Text('Ask FAMA'),
+            const SizedBox(width: 10),
+            Text(AppStrings.tr(context, 'Ask FAMA')),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'Past chats',
+            tooltip: AppStrings.tr(context, 'Past chats'),
             icon: const Icon(Icons.history),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const AssistantHistoryScreen()),
             ),
+          ),
+          IconButton(
+            tooltip: AppStrings.tr(context, 'New Chat'),
+            icon: const Icon(Icons.add_comment_outlined),
+            onPressed: () => context.read<AssistantChatProvider>().resetChat(),
           ),
         ],
       ),
@@ -104,7 +110,12 @@ class _AssistantChatViewState extends State<_AssistantChatView> {
                           return const TypingBubble();
                         }
                         final message = chat.messages[index];
-                        return ChatBubble(message: message, originalProblem: chat.originalProblem);
+                        return ChatBubble(
+                          message: message,
+                          messageIndex: index,
+                          isLastMessage: index == chat.messages.length - 1,
+                          originalProblem: chat.originalProblem,
+                        );
                       },
                     ),
                   ),
@@ -142,7 +153,7 @@ class _Composer extends StatelessWidget {
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => onSend(),
               decoration: InputDecoration(
-                hintText: 'Describe the problem...',
+                hintText: AppStrings.tr(context, 'Describe the problem...'),
                 filled: true,
                 fillColor: FamaColors.surfaceContainerLow,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),

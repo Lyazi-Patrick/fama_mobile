@@ -13,28 +13,39 @@ class AssistantBubble extends StatelessWidget {
     return Positioned(
       right: 16,
       bottom: 16,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(28),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const AssistantChatScreen()),
-          ),
-          child: Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: FamaColors.primary,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
+      child: Tooltip(
+        message: 'Ask FAMA AI',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(28),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AssistantChatScreen()),
             ),
-            child: const Icon(Icons.eco, color: FamaColors.onPrimary, size: 26),
+            child: Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [FamaColors.primary, FamaColors.primaryContainer],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: FamaColors.primaryContainer.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.auto_awesome,
+                color: Colors.white,
+                size: 26,
+              ),
+            ),
           ),
         ),
       ),

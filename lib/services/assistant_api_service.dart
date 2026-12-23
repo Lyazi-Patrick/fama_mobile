@@ -76,4 +76,9 @@ class AssistantApiService {
     final items = data['messages'] as List<dynamic>? ?? [];
     return items.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
   }
+
+  /// DELETE /api/assistant/conversations/{id}
+  Future<void> deleteConversation(int conversationId) async {
+    await _dio.delete('/assistant/conversations/$conversationId');
+  }
 }

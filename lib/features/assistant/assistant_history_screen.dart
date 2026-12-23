@@ -30,6 +30,27 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
     await _future;
   }
 
+  Future<void> _deleteConversation(int id) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete conversation?'),
+        content: const Text('This chat will be permanently removed.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: FamaColors.error),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _service.deleteConversation(id);
+    if (mounted) _refresh();
+  }
+
   String _formatDate(DateTime dt) {
     final now = DateTime.now();
     final isToday = dt.year == now.year && dt.month == now.month && dt.day == now.day;
@@ -86,6 +107,11 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
                     overflow: TextOverflow.ellipsis,
                   ),
                   subtitle: Text(_formatDate(c.updatedAt)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline, color: FamaColors.outline),
+                    tooltip: 'Delete',
+                    onPressed: () => _deleteConversation(c.id),
+                  ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => AssistantChatScreen(conversationId: c.id)),
                   ),
