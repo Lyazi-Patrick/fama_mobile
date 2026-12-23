@@ -7,10 +7,18 @@ import '../services/tag_service.dart';
 /// worker profile). Tracks selected tag IDs -- not names -- since the
 /// backend's tags()->sync() call needs primary keys.
 class TagMultiSelect extends StatefulWidget {
-  const TagMultiSelect({super.key, required this.selectedIds, required this.onChanged});
+  const TagMultiSelect({
+    super.key,
+    required this.selectedIds,
+    required this.onChanged,
+    this.category,
+    this.extensionService,
+  });
 
   final Set<int> selectedIds;
   final ValueChanged<Set<int>> onChanged;
+  final String? category;
+  final String? extensionService;
 
   @override
   State<TagMultiSelect> createState() => _TagMultiSelectState();
@@ -22,7 +30,10 @@ class _TagMultiSelectState extends State<TagMultiSelect> {
   @override
   void initState() {
     super.initState();
-    _future = TagService().fetchTags();
+    _future = TagService().fetchTags(
+      category: widget.category,
+      extensionService: widget.extensionService,
+    );
   }
 
   @override

@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import '../network/api_client.dart';
 import '../storage/app_preferences.dart';
 
-/// Supported display languages. Only 'en' has real translated strings
-/// today -- see the note on SettingsLanguageScreen. The others are wired
-/// up end-to-end (persisted, sent nowhere sensitive) so the UI and choice
-/// exist now, with actual translation as a separate follow-up.
 class AppLanguage {
   final String code;
   final String label;
-  const AppLanguage(this.code, this.label);
+  final String flag;
+  const AppLanguage(this.code, this.label, this.flag);
 }
 
 const kSupportedLanguages = [
-  AppLanguage('en', 'English'),
-  AppLanguage('lg', 'Luganda'),
-  AppLanguage('sw', 'Kiswahili'),
+  AppLanguage('en', 'English', '🇬🇧'),
+  AppLanguage('lg', 'Luganda', '🇺🇬'),
+  AppLanguage('sw', 'Kiswahili', '🇹🇿'),
 ];
 
 class AppSettingsProvider extends ChangeNotifier {
@@ -30,6 +28,7 @@ class AppSettingsProvider extends ChangeNotifier {
     if (_loaded) return;
     themeMode = (await _prefs.readDarkMode()) ? ThemeMode.dark : ThemeMode.light;
     languageCode = await _prefs.readLanguage();
+    ApiClient.instance.locale = languageCode;
     _loaded = true;
     notifyListeners();
   }
@@ -42,6 +41,7 @@ class AppSettingsProvider extends ChangeNotifier {
 
   Future<void> setLanguage(String code) async {
     languageCode = code;
+    ApiClient.instance.locale = code;
     await _prefs.saveLanguage(code);
     notifyListeners();
   }

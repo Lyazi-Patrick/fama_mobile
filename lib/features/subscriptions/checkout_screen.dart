@@ -107,7 +107,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Mobile money number',
                     hintText: '07XXXXXXXX',
-                    prefixIcon: Icon(Icons.phone_android_outlined),
                   ),
                   validator: (v) => (v == null || v.length < 9) ? 'Enter a valid phone number' : null,
                 ),
