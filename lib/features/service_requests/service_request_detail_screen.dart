@@ -30,7 +30,6 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
   PaymentStatus? _payment;
   bool _loadingPayment = true;
   bool _acting = false;
-  String? _error;
 
   @override
   void initState() {
@@ -197,7 +196,7 @@ class _InfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FamaColors.outlineVariant.withOpacity(0.3)),
+        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,9 +248,9 @@ class _PaymentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _color.withOpacity(0.08),
+        color: _color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _color.withOpacity(0.3)),
+        border: Border.all(color: _color.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
