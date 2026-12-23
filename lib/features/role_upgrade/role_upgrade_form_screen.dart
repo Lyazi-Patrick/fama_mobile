@@ -126,7 +126,6 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
                   controller: _ninController,
                   decoration: const InputDecoration(
                     labelText: 'National ID Number (NIN)',
-                    prefixIcon: Icon(Icons.badge_outlined),
                   ),
                   validator: (v) => (v == null || v.isEmpty) ? 'Required for verification' : null,
                 ),
@@ -136,7 +135,6 @@ class _RoleUpgradeFormScreenState extends State<RoleUpgradeFormScreen> {
                     controller: _extensionServiceController,
                     decoration: const InputDecoration(
                       labelText: 'Area of specialization (e.g. Agronomy, Veterinary)',
-                      prefixIcon: Icon(Icons.agriculture_outlined),
                     ),
                     validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                   ),

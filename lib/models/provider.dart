@@ -8,6 +8,7 @@ class ProviderItem {
   final String? briefProfile;
   final String? whatsappNumber;
   final String? extensionService;
+  final String? district;
   final String? imagePath;
   final double? latitude;
   final double? longitude;
@@ -22,6 +23,7 @@ class ProviderItem {
     this.briefProfile,
     this.whatsappNumber,
     this.extensionService,
+    this.district,
     this.imagePath,
     this.latitude,
     this.longitude,
@@ -39,6 +41,7 @@ class ProviderItem {
       briefProfile: json['brief_profile'],
       whatsappNumber: json['whatsapp_number'],
       extensionService: json['extension_service'] ?? user?['extension_service'],
+      district: user?['district'],
       imagePath: json['image_path'],
       latitude: asDoubleOrNull(user?['latitude']),
       longitude: asDoubleOrNull(user?['longitude']),
