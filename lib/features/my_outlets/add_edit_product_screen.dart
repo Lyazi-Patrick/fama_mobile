@@ -143,11 +143,17 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                   },
                 ),
                 const SizedBox(height: 20),
-                Text('Tags', style: Theme.of(context).textTheme.headlineMedium),
+                Text('Product categories', style: Theme.of(context).textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Pick the categories that best describe this input so farmers can find it.',
+                  style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.65)),
+                ),
                 const SizedBox(height: 8),
                 TagMultiSelect(
                   selectedIds: _selectedTagIds,
                   onChanged: (ids) => setState(() => _selectedTagIds = ids),
+                  category: 'product',
                 ),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 12),

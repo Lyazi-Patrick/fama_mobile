@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Replace with a real Google Maps Android API key before shipping.
+         While this placeholder remains, the app uses GPS/manual coordinates
+         instead of the embedded Google Map. -->
+    <string name="google_maps_api_key">YOUR_GOOGLE_MAPS_API_KEY</string>
+</resources>

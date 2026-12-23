@@ -140,13 +140,13 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _extensionServiceController,
-                  decoration: const InputDecoration(labelText: 'Area of specialization', prefixIcon: Icon(Icons.agriculture_outlined)),
+                  decoration: const InputDecoration(labelText: 'Area of specialization'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _whatsappController,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'WhatsApp number', prefixIcon: Icon(Icons.chat_bubble_outline)),
+                  decoration: const InputDecoration(labelText: 'WhatsApp number'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
