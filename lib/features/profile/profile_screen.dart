@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/fama_theme.dart';
 import '../auth/auth_provider.dart';
-import '../ads/submit_ad_screen.dart';
+import '../ads/ad_management_screen.dart';
+import '../marketplace/my_market_listings_screen.dart';
 import '../my_outlets/my_outlets_screen.dart';
+import '../my_outlets/stock_inventory_screen.dart';
 import '../my_services/my_services_screen.dart';
 import '../role_upgrade/role_upgrade_screen.dart';
 import '../settings/settings_screen.dart';
 import '../subscriptions/subscriptions_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.titleKey = 'Profile'});
+
+  final String titleKey;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(AppStrings.tr(context, titleKey)),
         actions: [
           IconButton(
             tooltip: 'Settings',
@@ -102,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           // Dealer-only: farmers who haven't upgraded have nothing to
           // manage here, so this tile simply doesn't appear for them.
-          if (user?.isDealer ?? false)
+          if (user?.isDealer ?? false) ...[
             _ProfileTile(
               icon: Icons.storefront_outlined,
               title: 'My outlets & products',
@@ -111,6 +116,15 @@ class ProfileScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const MyOutletsScreen()),
               ),
             ),
+            _ProfileTile(
+              icon: Icons.inventory_2_outlined,
+              title: 'Inventory & Stock',
+              subtitle: 'Manage certified inputs and pricing',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const StockInventoryScreen()),
+              ),
+            ),
+          ],
           // Extension-worker-only: matches WorkerServiceForm.php / the
           // "My Worker Profile" edit endpoint, neither useful to a farmer.
           if (user?.isExtensionWorker ?? false)
@@ -122,13 +136,25 @@ class ProfileScreen extends StatelessWidget {
                 MaterialPageRoute(builder: (_) => const MyServicesScreen()),
               ),
             ),
+          if ((user?.isFarmer ?? false) ||
+              (user?.isExtensionWorker ?? false) ||
+              (user?.isDealer ?? false))
+            _ProfileTile(
+              icon: Icons.list_alt_outlined,
+              title: 'My Market Listings',
+              subtitle: 'Track your listings and review status',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const MyMarketListingsScreen()),
+              ),
+            ),
           if ((user?.isDealer ?? false) || (user?.isExtensionWorker ?? false))
             _ProfileTile(
               icon: Icons.campaign_outlined,
-              title: 'Submit an ad',
-              subtitle: 'Advertise on the FAMA home screen',
+              title: 'Ad Management',
+              subtitle: 'Track requests and advertise on FAMA',
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SubmitAdScreen()),
+                MaterialPageRoute(builder: (_) => const AdManagementScreen()),
               ),
             ),
           const SizedBox(height: 24),

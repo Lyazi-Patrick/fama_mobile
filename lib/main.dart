@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:provider/provider.dart';
+import 'core/navigation/app_navigator.dart';
 import 'core/theme/app_settings_provider.dart';
 import 'core/theme/fama_theme.dart';
 import 'features/auth/auth_provider.dart';
@@ -31,6 +32,7 @@ class FamaApp extends StatelessWidget {
             theme: FamaTheme.light,
             darkTheme: FamaTheme.dark,
             themeMode: settings.themeMode,
+            navigatorKey: appNavigatorKey,
             home: const AuthGate(),
           );
         },

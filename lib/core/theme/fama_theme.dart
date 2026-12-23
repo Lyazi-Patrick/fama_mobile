@@ -62,11 +62,16 @@ class FamaTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: FamaColors.background,
       textTheme: TextTheme(
-        headlineLarge: headingFont(fontSize: 28, fontWeight: FontWeight.w700, height: 36 / 28),
-        headlineMedium: headingFont(fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20),
-        bodyLarge: bodyFont(fontSize: 18, fontWeight: FontWeight.w400, height: 26 / 18),
-        bodyMedium: bodyFont(fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16),
-        labelLarge: bodyFont(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1),
+        headlineLarge: headingFont(
+            fontSize: 28, fontWeight: FontWeight.w700, height: 36 / 28),
+        headlineMedium: headingFont(
+            fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20),
+        bodyLarge: bodyFont(
+            fontSize: 18, fontWeight: FontWeight.w400, height: 26 / 18),
+        bodyMedium: bodyFont(
+            fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16),
+        labelLarge: bodyFont(
+            fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1),
         labelSmall: bodyFont(fontSize: 12, fontWeight: FontWeight.w500),
       ),
       // Pill-shaped primary buttons, 56px tall -- matches DESIGN.md's
@@ -89,27 +94,31 @@ class FamaTheme {
           textStyle: bodyFont(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
-      // "Outlined" style with persistent labels, 8px rounding per DESIGN.md.
+      // Match the website's text inputs: white fill, gray-300 border,
+      // 8px rounding, dark-green focus. No leading icons on form fields.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: FamaColors.surfaceContainerLow,
+        fillColor: Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: FamaColors.outlineVariant),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: FamaColors.outlineVariant),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: const BorderSide(color: FamaColors.primary, width: 2),
+          borderSide:
+              const BorderSide(color: FamaColors.primaryContainer, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
+      // Matches the website sidebar's #FAF9F5 surface and #0C6655 active link.
       navigationBarTheme: const NavigationBarThemeData(
-        backgroundColor: FamaColors.background,
-        indicatorColor: FamaColors.primaryContainer,
+        backgroundColor: Color(0xFFFAF9F5),
+        indicatorColor: FamaColors.primary,
       ),
     );
   }
@@ -138,11 +147,16 @@ class FamaTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       textTheme: TextTheme(
-        headlineLarge: headingFont(fontSize: 28, fontWeight: FontWeight.w700, height: 36 / 28),
-        headlineMedium: headingFont(fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20),
-        bodyLarge: bodyFont(fontSize: 18, fontWeight: FontWeight.w400, height: 26 / 18),
-        bodyMedium: bodyFont(fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16),
-        labelLarge: bodyFont(fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1),
+        headlineLarge: headingFont(
+            fontSize: 28, fontWeight: FontWeight.w700, height: 36 / 28),
+        headlineMedium: headingFont(
+            fontSize: 20, fontWeight: FontWeight.w600, height: 28 / 20),
+        bodyLarge: bodyFont(
+            fontSize: 18, fontWeight: FontWeight.w400, height: 26 / 18),
+        bodyMedium: bodyFont(
+            fontSize: 16, fontWeight: FontWeight.w400, height: 24 / 16),
+        labelLarge: bodyFont(
+            fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 0.1),
         labelSmall: bodyFont(fontSize: 12, fontWeight: FontWeight.w500),
       ),
       filledButtonTheme: FilledButtonThemeData(
@@ -162,7 +176,8 @@ class FamaTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
     );
   }
