@@ -416,8 +416,7 @@ class _AdCard extends StatelessWidget {
                 top: 10,
                 left: 10,
                 child: AdStatusBadge(
-                  status: ad.status,
-                  needsReview: ad.needsReview,
+                  ad: ad,
                   compact: true,
                 ),
               ),

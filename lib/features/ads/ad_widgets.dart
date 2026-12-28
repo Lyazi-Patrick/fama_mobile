@@ -39,26 +39,22 @@ class AdPaymentBadge extends StatelessWidget {
 }
 
 class AdStatusBadge extends StatelessWidget {
-  const AdStatusBadge(
-      {super.key,
-      required this.status,
-      this.compact = false,
-      this.needsReview = false});
+  const AdStatusBadge({super.key, required this.ad, this.compact = false});
 
-  final String status;
+  final AdItem ad;
   final bool compact;
-  final bool needsReview;
 
   @override
   Widget build(BuildContext context) {
-    final isNeedsReview = needsReview && status == 'pending';
-    final color = status == 'approved'
+    final color = ad.isLive
         ? const Color(0xFF059669)
-        : status == 'rejected'
-            ? const Color(0xFFDC2626)
-            : isNeedsReview
-                ? const Color(0xFF0C6655)
-                : const Color(0xFFFE932C);
+        : ad.isApproved
+            ? const Color(0xFFD97706)
+            : ad.isRejected
+                ? const Color(0xFFDC2626)
+                : ad.isNeedsReview
+                    ? const Color(0xFF0C6655)
+                    : const Color(0xFFFE932C);
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 7 : 10,
@@ -69,13 +65,9 @@ class AdStatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        isNeedsReview
-            ? 'Needs review'
-            : switch (status) {
-                'approved' => 'Approved',
-                'rejected' => 'Rejected',
-                _ => 'Pending',
-              },
+        ad.visibilityLabel,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: Colors.white,
           fontSize: compact ? 9 : 10,
@@ -145,7 +137,7 @@ Future<void> showAdDetail(BuildContext context, AdItem ad,
                   ),
                 ),
                 const Spacer(),
-                AdStatusBadge(status: ad.status, needsReview: ad.needsReview),
+                Flexible(child: AdStatusBadge(ad: ad)),
               ],
             ),
             const SizedBox(height: 8),

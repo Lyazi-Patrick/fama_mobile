@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/network/asset_url.dart';
@@ -18,11 +19,41 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
   final _service = AdService();
   late Future<List<AdItem>> _future;
   int _index = 0;
+  Timer? _rotateTimer;
+  Timer? _refreshTimer;
+  List<AdItem> _ads = const [];
 
   @override
   void initState() {
     super.initState();
-    _future = _service.fetchAds();
+    _future = _load();
+    // Rotate approved campaigns automatically and pick up newly approved
+    // adverts without requiring the user to restart the app or re-login.
+    _rotateTimer = Timer.periodic(const Duration(seconds: 7), (_) {
+      if (!mounted || _ads.length < 2) return;
+      setState(() => _index = (_index + 1) % _ads.length);
+    });
+    _refreshTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+      if (!mounted) return;
+      setState(() => _future = _load());
+    });
+  }
+
+  Future<List<AdItem>> _load() async {
+    try {
+      final ads = await _service.fetchAds();
+      _ads = ads;
+      return ads;
+    } catch (_) {
+      return _ads;
+    }
+  }
+
+  @override
+  void dispose() {
+    _rotateTimer?.cancel();
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -30,10 +61,7 @@ class _FeaturedBannerState extends State<FeaturedBanner> {
     return FutureBuilder<List<AdItem>>(
       future: _future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox.shrink();
-        }
-        final ads = snapshot.data ?? [];
+        final ads = snapshot.data ?? _ads;
         if (ads.isEmpty) return const SizedBox.shrink();
 
         final ad = ads[_index % ads.length];

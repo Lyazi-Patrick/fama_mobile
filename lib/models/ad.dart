@@ -90,6 +90,13 @@ class AdItem {
   String get displayTitle =>
       title.trim().isNotEmpty ? title.trim() : description;
 
+  bool get isExpired =>
+      expiresAt != null && !expiresAt!.isAfter(DateTime.now());
+
+  /// Approved, paid and still inside the campaign window — currently in rotation.
+  bool get isLive =>
+      status == 'approved' && isPaymentSettled && !isExpired;
+
   String get statusLabel {
     if (isNeedsReview) return 'Needs review';
     switch (status) {
@@ -100,6 +107,18 @@ class AdItem {
       default:
         return 'Pending';
     }
+  }
+
+  /// Advertiser-facing status explaining why an approved ad may not be showing.
+  String get visibilityLabel {
+    if (isLive) return 'Live';
+    if (status == 'approved' && !isPaymentSettled) {
+      return 'Approved · Awaiting payment';
+    }
+    if (status == 'approved' && isExpired) {
+      return 'Approved · Expired';
+    }
+    return statusLabel;
   }
 
   String get paymentStatusLabel {

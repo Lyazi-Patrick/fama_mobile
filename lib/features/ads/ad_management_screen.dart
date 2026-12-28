@@ -421,7 +421,7 @@ class _RecentAdCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 10, color: Colors.grey),
                     ),
                     const SizedBox(width: 8),
-                    AdStatusBadge(status: ad.status, compact: true),
+                    Flexible(child: AdStatusBadge(ad: ad, compact: true)),
                   ],
                 ),
               ],
