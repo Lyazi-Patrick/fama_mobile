@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/fama_theme.dart';
+import '../../core/widgets/fama_toast.dart';
 import '../../models/service_request.dart';
 import '../../services/service_request_api_service.dart';
 import '../assistant/assistant_chat_screen.dart';
@@ -13,16 +14,32 @@ import 'service_request_detail_screen.dart';
 /// page subtitle, status-first cards, assigned specialist, agreed fee,
 /// escrow notice and the "Ask FAMA AI" CTA. Extension workers keep the
 /// additional "Incoming" tab because they still need to quote and complete
-/// requests assigned to them.
+/// requests assigned to them; with [assignedOnly] the screen becomes the
+/// dedicated worker "Assigned Requests" page.
 class ServiceRequestsScreen extends StatelessWidget {
-  const ServiceRequestsScreen({super.key, this.titleKey = 'My Requests'});
+  const ServiceRequestsScreen({
+    super.key,
+    this.titleKey = 'My Requests',
+    this.assignedOnly = false,
+  });
 
   final String titleKey;
+  final bool assignedOnly;
 
   @override
   Widget build(BuildContext context) {
     final isExtensionWorker =
         context.watch<AuthProvider>().user?.isExtensionWorker ?? false;
+
+    if (assignedOnly) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(titleKey),
+          actions: const [NotificationBellAction()],
+        ),
+        body: const _IncomingRequestsTab(showIntro: true),
+      );
+    }
 
     if (!isExtensionWorker) {
       return Scaffold(
@@ -67,6 +84,7 @@ _StatusStyle _statusStyle(String status, {bool hasWorker = false}) {
   }
   return switch (status) {
     'interested' => _StatusStyle('Assigned', Colors.blue.shade700),
+    'declined' => _StatusStyle('Reassigning', Colors.orange.shade800),
     'completed' => _StatusStyle('Done', Colors.green.shade700),
     _ => _StatusStyle('Waiting', Colors.amber.shade800),
   };
@@ -296,6 +314,40 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
     if (await canLaunchUrl(uri)) await launchUrl(uri);
   }
 
+  Future<void> _confirmDelete(
+      BuildContext context, ServiceRequestItem request) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete request?'),
+        content: const Text(
+            'This request will be removed from My Requests. This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: FamaColors.error),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await _service.delete(request.id);
+      if (!context.mounted) return;
+      setState(() => _future = _service.fetchMine());
+      showFamaToast(context, 'Your request has been deleted.');
+    } catch (e) {
+      if (!context.mounted) return;
+      showFamaToast(context, 'Could not delete request: $e', isError: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
@@ -332,6 +384,7 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
                 },
                 onCall:
                     r.proxyNumber != null ? () => _call(r.proxyNumber!) : null,
+                onDelete: () => _confirmDelete(context, r),
               );
             },
           );
@@ -342,7 +395,9 @@ class _MyRequestsTabState extends State<_MyRequestsTab> {
 }
 
 class _IncomingRequestsTab extends StatefulWidget {
-  const _IncomingRequestsTab();
+  const _IncomingRequestsTab({this.showIntro = false});
+
+  final bool showIntro;
 
   @override
   State<_IncomingRequestsTab> createState() => _IncomingRequestsTabState();
@@ -351,6 +406,7 @@ class _IncomingRequestsTab extends StatefulWidget {
 class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
   final _service = ServiceRequestApiService();
   late Future<List<ServiceRequestItem>> _future;
+  String _filter = 'all';
 
   @override
   void initState() {
@@ -373,26 +429,72 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
                 child: Text(
                     'Could not load incoming requests: ${snapshot.error}'));
           }
-          final requests = snapshot.data ?? [];
+          final allRequests = snapshot.data ?? [];
+          final activeCount =
+              allRequests.where((r) => r.status != 'completed').length;
+          final completedCount =
+              allRequests.where((r) => r.status == 'completed').length;
+          final requests = allRequests.where((r) {
+            if (_filter == 'active') return r.status != 'completed';
+            if (_filter == 'completed') return r.status == 'completed';
+            return true;
+          }).toList();
+
+          final header = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.showIntro) const _PageIntro(),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    FilterChip(
+                      label: Text('All Visits (${allRequests.length})'),
+                      selected: _filter == 'all',
+                      onSelected: (_) => setState(() => _filter = 'all'),
+                    ),
+                    FilterChip(
+                      label: Text('Active ($activeCount)'),
+                      selected: _filter == 'active',
+                      onSelected: (_) => setState(() => _filter = 'active'),
+                    ),
+                    FilterChip(
+                      label: Text('Completed ($completedCount)'),
+                      selected: _filter == 'completed',
+                      onSelected: (_) => setState(() => _filter = 'completed'),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+
           if (requests.isEmpty) {
             return ListView(
-              children: const [
-                _PageIntro(),
+              children: [
+                header,
                 Padding(
-                  padding: EdgeInsets.all(32),
+                  padding: const EdgeInsets.all(32),
                   child: Center(
-                      child: Text('No incoming requests yet.',
-                          textAlign: TextAlign.center)),
+                    child: Text(
+                      allRequests.isEmpty
+                          ? 'No farm visits assigned yet. When farmers request your catalog services, they appear here.'
+                          : 'No visits in this filter.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                  ),
                 ),
               ],
             );
           }
 
           return ListView.builder(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: 4),
             itemCount: requests.length + 1,
             itemBuilder: (context, index) {
-              if (index == 0) return const _PageIntro();
+              if (index == 0) return header;
               final r = requests[index - 1];
               return _RequestCard(
                 request: r,
@@ -420,6 +522,7 @@ class _RequestCard extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.onCall,
+    this.onDelete,
     this.showFarmerHint = false,
   });
 
@@ -427,6 +530,7 @@ class _RequestCard extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   final VoidCallback? onCall;
+  final VoidCallback? onDelete;
   final bool showFarmerHint;
 
   @override
@@ -456,13 +560,45 @@ class _RequestCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _StatusBadge(status: request.status, hasWorker: hasWorker),
-                Text(_formatDate(request.createdAt),
-                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_formatDate(request.createdAt),
+                        style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    if (onDelete != null) ...[
+                      const SizedBox(width: 4),
+                      IconButton(
+                        onPressed: onDelete,
+                        tooltip: 'Delete request',
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.delete_outline,
+                            size: 20, color: Colors.grey),
+                        color: FamaColors.error,
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
             const SizedBox(height: 12),
             Text(request.description,
                 style: const TextStyle(fontSize: 14, height: 1.45)),
+            if (request.status == 'declined') ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.orange.shade200),
+                ),
+                child: Text(
+                  'A specialist couldn\'t take this visit. FAMA is finding you '
+                  'another one — no action needed.',
+                  style: TextStyle(fontSize: 12, color: Colors.orange.shade900),
+                ),
+              ),
+            ],
             if (showFooter) ...[
               const SizedBox(height: 12),
               const Divider(height: 1),

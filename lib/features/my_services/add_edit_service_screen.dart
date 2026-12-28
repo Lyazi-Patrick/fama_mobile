@@ -3,6 +3,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/service.dart';
+import '../../models/tag.dart';
 import '../../models/worker_service_options.dart';
 import '../../services/service_api_service.dart';
 
@@ -34,6 +35,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
   String _availability = '';
   File? _pickedImage;
   bool _isSubmitting = false;
+  String? _areaError;
   String? _errorMessage;
 
   bool get _isEditing => widget.service != null;
@@ -54,12 +56,15 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final picked = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (picked != null) setState(() => _pickedImage = File(picked.path));
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    setState(() =>
+        _areaError = _serviceArea.isEmpty ? 'Select a service area' : null);
+    if (!_formKey.currentState!.validate() || _areaError != null) return;
     if (_extensionServiceId == null) return;
 
     setState(() {
@@ -68,8 +73,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
     });
 
     try {
-      final isNationwide = _serviceArea ==
-          (await _optionsFuture).nationwide;
+      final isNationwide = _serviceArea == (await _optionsFuture).nationwide;
       final coverageRadiusKm = isNationwide ? null : _coverageRadiusKm;
 
       if (_isEditing) {
@@ -110,13 +114,15 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
+            appBar: AppBar(
+                title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
         if (snapshot.hasError || snapshot.data == null) {
           return Scaffold(
-            appBar: AppBar(title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
+            appBar: AppBar(
+                title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -137,24 +143,30 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
         }
 
         final options = snapshot.data!;
-        final selectedService = options.services
-            .cast<CatalogServiceOption?>()
-            .firstWhere(
-              (s) => s?.id == _extensionServiceId,
-              orElse: () => null,
-            );
-        final specializations = selectedService?.specializations ?? const <Tag>[];
+        final selectedService =
+            options.services.cast<CatalogServiceOption?>().firstWhere(
+                  (s) => s?.id == _extensionServiceId,
+                  orElse: () => null,
+                );
+        final specializations =
+            selectedService?.specializations ?? const <Tag>[];
         final isNationwide = _serviceArea == options.nationwide;
+        final areaLabels = <String, String>{
+          options.nationwide: options.nationwide,
+          for (final entry in options.districtGroups.entries)
+            for (final district in entry.value)
+              district: '$district (${entry.key} Region)',
+        };
         final areaChoices = <String>[
-          if (_serviceArea.isNotEmpty &&
-              _serviceArea != options.nationwide &&
-              !options.districts.contains(_serviceArea))
-            _serviceArea,
+          options.nationwide,
           ...options.districts,
+          if (_serviceArea.isNotEmpty && !areaLabels.containsKey(_serviceArea))
+            _serviceArea,
         ];
 
         return Scaffold(
-          appBar: AppBar(title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
+          appBar:
+              AppBar(title: Text(_isEditing ? 'Edit Service' : 'Add Service')),
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -167,14 +179,16 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                       'Choose an official service name so farmers find your work consistently.',
                       style: TextStyle(
                           fontSize: 13,
-                          color: FamaColors.onBackground.withValues(alpha: 0.7)),
+                          color:
+                              FamaColors.onBackground.withValues(alpha: 0.7)),
                     ),
                     const SizedBox(height: 16),
 
                     // 1. Canonical service name
                     DropdownButtonFormField<int>(
                       initialValue: _extensionServiceId,
-                      decoration: const InputDecoration(labelText: 'Service name'),
+                      decoration:
+                          const InputDecoration(labelText: 'Service name'),
                       items: options.services
                           .map((s) => DropdownMenuItem<int>(
                                 value: s.id,
@@ -185,7 +199,8 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                         _extensionServiceId = value;
                         _selectedTagIds = {};
                       }),
-                      validator: (v) => v == null ? 'Select a service from the list' : null,
+                      validator: (v) =>
+                          v == null ? 'Select a service from the list' : null,
                     ),
                     const SizedBox(height: 20),
 
@@ -225,43 +240,58 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                         }).toList(),
                       ),
                     if (_selectedTagIds.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
                         child: Text('Select at least one specialization.',
                             style: TextStyle(
                                 fontSize: 12, color: FamaColors.error)),
                       ),
                     const SizedBox(height: 20),
 
-                    // 3. Service area + coverage radius
-                    DropdownButtonFormField<String>(
-                      initialValue: _serviceArea.isEmpty ? null : _serviceArea,
-                      decoration: const InputDecoration(labelText: 'Service area'),
-                      items: [
-                        DropdownMenuItem<String>(
-                          value: options.nationwide,
-                          child: Text(options.nationwide),
-                        ),
-                        for (final district in areaChoices)
-                          DropdownMenuItem<String>(
-                            value: district,
-                            child: Text(district),
+                    // 3. Service area + coverage radius (searchable official
+                    // Uganda districts/cities with their region shown)
+                    DropdownMenu<String>(
+                      width: double.infinity,
+                      menuHeight: 320,
+                      enableFilter: true,
+                      enableSearch: false,
+                      initialSelection:
+                          _serviceArea.isEmpty ? null : _serviceArea,
+                      label: const Text('Service area'),
+                      hintText: 'Search district or region',
+                      errorText: _areaError,
+                      dropdownMenuEntries: [
+                        for (final area in areaChoices)
+                          DropdownMenuEntry<String>(
+                            value: area,
+                            label: areaLabels[area] ?? area,
                           ),
                       ],
-                      onChanged: (value) => setState(() {
+                      onSelected: (value) => setState(() {
                         _serviceArea = value ?? '';
+                        _areaError = null;
                         if (_serviceArea == options.nationwide) {
                           _coverageRadiusKm = null;
                         }
                       }),
-                      validator: (v) => v == null || v.isEmpty ? 'Select a service area' : null,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(
+                        'Choose from Uganda\'s official districts and cities, or type to search.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color:
+                              FamaColors.onBackground.withValues(alpha: 0.55),
+                        ),
+                      ),
                     ),
                     if (!isNationwide) ...[
                       const SizedBox(height: 16),
                       DropdownButtonFormField<int?>(
                         initialValue: _coverageRadiusKm,
-                        decoration: const InputDecoration(
-                            labelText: 'Coverage radius'),
+                        decoration:
+                            const InputDecoration(labelText: 'Coverage radius'),
                         items: [
                           const DropdownMenuItem<int?>(
                             value: null,
@@ -281,8 +311,10 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
 
                     // 4. Pricing model
                     DropdownButtonFormField<String>(
-                      initialValue: _pricingModel.isEmpty ? null : _pricingModel,
-                      decoration: const InputDecoration(labelText: 'Pricing model'),
+                      initialValue:
+                          _pricingModel.isEmpty ? null : _pricingModel,
+                      decoration:
+                          const InputDecoration(labelText: 'Pricing model'),
                       items: options.pricingModels
                           .map((m) => DropdownMenuItem<String>(
                                 value: m.value,
@@ -299,8 +331,10 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
 
                     // 5. Availability
                     DropdownButtonFormField<String>(
-                      initialValue: _availability.isEmpty ? null : _availability,
-                      decoration: const InputDecoration(labelText: 'Availability'),
+                      initialValue:
+                          _availability.isEmpty ? null : _availability,
+                      decoration:
+                          const InputDecoration(labelText: 'Availability'),
                       items: options.availabilityOptions
                           .map((o) => DropdownMenuItem<String>(
                                 value: o.value,
@@ -309,9 +343,8 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                           .toList(),
                       onChanged: (value) =>
                           setState(() => _availability = value ?? ''),
-                      validator: (v) => v == null || v.isEmpty
-                          ? 'Select availability'
-                          : null,
+                      validator: (v) =>
+                          v == null || v.isEmpty ? 'Select availability' : null,
                     ),
                     const SizedBox(height: 20),
 
@@ -328,8 +361,7 @@ class _AddEditServiceScreenState extends State<AddEditServiceScreen> {
                         clipBehavior: Clip.antiAlias,
                         child: _pickedImage != null
                             ? Image.file(_pickedImage!,
-                                fit: BoxFit.contain,
-                                width: double.infinity)
+                                fit: BoxFit.contain, width: double.infinity)
                             : const Center(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,

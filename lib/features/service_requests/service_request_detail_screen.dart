@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/fama_theme.dart';
+import '../../core/widgets/fama_toast.dart';
 import '../../models/payment_status.dart';
 import '../../models/service_request.dart';
 import '../../services/service_request_api_service.dart';
@@ -21,10 +22,12 @@ class ServiceRequestDetailScreen extends StatefulWidget {
   final ServiceRequestItem request;
 
   @override
-  State<ServiceRequestDetailScreen> createState() => _ServiceRequestDetailScreenState();
+  State<ServiceRequestDetailScreen> createState() =>
+      _ServiceRequestDetailScreenState();
 }
 
-class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen> {
+class _ServiceRequestDetailScreenState
+    extends State<ServiceRequestDetailScreen> {
   final _service = ServiceRequestApiService();
   late ServiceRequestItem _request;
   PaymentStatus? _payment;
@@ -59,7 +62,8 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
 
     setState(() => _acting = true);
     try {
-      final updated = await _service.quote(requestId: _request.id, amount: amount);
+      final updated =
+          await _service.quote(requestId: _request.id, amount: amount);
       setState(() => _request = updated);
     } catch (e) {
       _showError("Couldn't save your quote. Please try again.");
@@ -100,6 +104,35 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
     }
   }
 
+  Future<void> _decline() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DeclineDialog(),
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _acting = true);
+    try {
+      final result = await _service.decline(
+        requestId: _request.id,
+        reason: reason,
+      );
+      if (!mounted) return;
+      // Once reassigned this request no longer belongs to this worker.
+      Navigator.of(context).pop();
+      if (context.mounted) showFamaToast(context, result.message);
+    } catch (e) {
+      if (!mounted) return;
+      showFamaToast(
+        context,
+        "Couldn't decline this request. Please try again.",
+        isError: true,
+      );
+    } finally {
+      if (mounted) setState(() => _acting = false);
+    }
+  }
+
   Future<void> _call() async {
     try {
       final callInfo = await _service.fetchCallInfo(_request.id);
@@ -118,12 +151,14 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), backgroundColor: FamaColors.error));
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: FamaColors.error));
   }
 
   void _showInfo(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -142,7 +177,10 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
             _InfoCard(request: _request),
             const SizedBox(height: 16),
             if (_loadingPayment)
-              const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
+              const Center(
+                  child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: CircularProgressIndicator()))
             else if (_payment != null)
               _PaymentCard(payment: _payment!),
             const SizedBox(height: 20),
@@ -151,10 +189,23 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
                 onPressed: _acting ? null : _quote,
                 child: const Text('Set your price'),
               ),
+            if (isWorker &&
+                (_request.status == 'pending' ||
+                    _request.status == 'interested') &&
+                _payment?.status != 'held') ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _acting ? null : _decline,
+                icon: const Icon(Icons.cancel_outlined, color: FamaColors.error),
+                label: const Text('Decline & reassign',
+                    style: TextStyle(color: FamaColors.error)),
+              ),
+            ],
             if (isFarmer && _request.status == 'interested' && _payment == null)
               FilledButton(
                 onPressed: _acting ? null : _pay,
-                child: Text('Pay UGX ${_request.agreedAmount?.toStringAsFixed(0) ?? '-'} via Mobile Money'),
+                child: Text(
+                    'Pay UGX ${_request.agreedAmount?.toStringAsFixed(0) ?? '-'} via Mobile Money'),
               ),
             if (_payment?.status == 'pending')
               OutlinedButton.icon(
@@ -170,7 +221,9 @@ class _ServiceRequestDetailScreenState extends State<ServiceRequestDetailScreen>
                 label: const Text('Call via FAMA'),
               ),
             ],
-            if (isFarmer && _payment?.status == 'held' && _request.status != 'completed') ...[
+            if (isFarmer &&
+                _payment?.status == 'held' &&
+                _request.status != 'completed') ...[
               const SizedBox(height: 8),
               FilledButton.icon(
                 onPressed: _acting ? null : _complete,
@@ -196,14 +249,17 @@ class _InfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: FamaColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
+        border:
+            Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(request.description, style: const TextStyle(fontSize: 15)),
           const SizedBox(height: 12),
-          Text('Status: ${request.status}', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+              'Status: ${request.status == 'declined' ? 'FAMA is reassigning' : request.status}',
+              style: const TextStyle(fontWeight: FontWeight.w600)),
           if (request.agreedAmount != null)
             Text('Quoted: UGX ${request.agreedAmount!.toStringAsFixed(0)}'),
         ],
@@ -256,9 +312,71 @@ class _PaymentCard extends StatelessWidget {
         children: [
           Icon(Icons.payments_outlined, color: _color),
           const SizedBox(width: 10),
-          Expanded(child: Text(_label, style: TextStyle(color: _color, fontWeight: FontWeight.w600))),
+          Expanded(
+              child: Text(_label,
+                  style:
+                      TextStyle(color: _color, fontWeight: FontWeight.w600))),
         ],
       ),
+    );
+  }
+}
+
+class _DeclineDialog extends StatefulWidget {
+  const _DeclineDialog();
+
+  @override
+  State<_DeclineDialog> createState() => _DeclineDialogState();
+}
+
+class _DeclineDialogState extends State<_DeclineDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Decline this request?'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Tell FAMA why you cannot take this visit. We will immediately '
+            'assign it to another qualified specialist.',
+            style: TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            maxLines: 3,
+            maxLength: 500,
+            decoration: const InputDecoration(
+              labelText: 'Reason',
+              hintText: 'e.g. Outside my service area',
+              border: OutlineInputBorder(),
+            ),
+            autofocus: true,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel')),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: FamaColors.error),
+          onPressed: () {
+            final reason = _controller.text.trim();
+            if (reason.length >= 5) Navigator.of(context).pop(reason);
+          },
+          child: const Text('Decline & reassign'),
+        ),
+      ],
     );
   }
 }
@@ -286,11 +404,14 @@ class _QuoteDialogState extends State<_QuoteDialog> {
       content: TextField(
         controller: _controller,
         keyboardType: TextInputType.number,
-        decoration: const InputDecoration(labelText: 'Amount (UGX)', prefixText: 'UGX '),
+        decoration: const InputDecoration(
+            labelText: 'Amount (UGX)', prefixText: 'UGX '),
         autofocus: true,
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel')),
         FilledButton(
           onPressed: () {
             final amount = double.tryParse(_controller.text.trim());

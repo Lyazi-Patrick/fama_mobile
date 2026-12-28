@@ -76,7 +76,9 @@ class ServiceItem {
       case 'pending':
         return 'Pending Review';
       default:
-        return status.isEmpty ? 'Rejected' : status[0].toUpperCase() + status.substring(1);
+        return status.isEmpty
+            ? 'Rejected'
+            : status[0].toUpperCase() + status.substring(1);
     }
   }
 }

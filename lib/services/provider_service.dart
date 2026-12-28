@@ -9,17 +9,24 @@ class ProviderService {
   Future<List<ProviderItem>> fetchProviders({
     String? search,
     String? extensionService,
-    double? lat,
-    double? lng,
+    String? district,
   }) async {
     final response = await _dio.get('/providers', queryParameters: {
       if (search != null && search.isNotEmpty) 'search': search,
       if (extensionService != null && extensionService.isNotEmpty) 'extension_service': extensionService,
-      if (lat != null) 'lat': lat,
-      if (lng != null) 'lng': lng,
+      if (district != null && district.isNotEmpty) 'district': district,
     });
     final items = response.data['data'] as List<dynamic>;
     return items.map((e) => ProviderItem.fromJson(e)).toList();
+  }
+
+  /// GET /api/districts -- same official Uganda districts/cities workers
+  /// choose from when publishing services.
+  Future<List<String>> fetchDistricts() async {
+    final response = await _dio.get('/districts');
+    return (response.data as List<dynamic>)
+        .map((e) => e.toString())
+        .toList();
   }
 
   /// GET /api/extension-services -- reference data for the filter chips,

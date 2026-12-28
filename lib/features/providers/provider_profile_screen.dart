@@ -153,17 +153,17 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               ],
               const SizedBox(height: 28),
               // Stakeholder decision: this doesn't request THIS worker
-              // specifically -- it goes into FAMA's admin queue, with a
-              // note about who the farmer was browsing as helpful context
-              // for whoever ends up assigned. No direct-contact button
-              // (WhatsApp) here anymore, by the same decision.
+              // specifically -- the farmer describes their real problem in
+              // plain words and FAMA dispatches the best available specialist.
+              // No direct-contact button (WhatsApp) here anymore, by the same
+              // platform-retention decision.
               FilledButton.icon(
                 icon: const Icon(Icons.send_outlined, size: 20),
                 label: const Text('Request This Service'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ServiceRequestFormScreen(
-                      suggestedContext: 'I was looking at ${provider.name}\'s profile'
+                      contextNote: 'You were viewing ${provider.name}'
                           '${provider.extensionService != null ? ' (${provider.extensionService})' : ''}.',
                     ),
                   ),

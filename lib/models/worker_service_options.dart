@@ -42,6 +42,7 @@ class OptionValue {
 class WorkerServiceOptions {
   final List<CatalogServiceOption> services;
   final List<String> districts;
+  final Map<String, List<String>> districtGroups;
   final String nationwide;
   final List<int> coverageRadiiKm;
   final List<OptionValue> pricingModels;
@@ -50,31 +51,51 @@ class WorkerServiceOptions {
   WorkerServiceOptions({
     required this.services,
     required this.districts,
+    required this.districtGroups,
     required this.nationwide,
     required this.coverageRadiiKm,
     required this.pricingModels,
     required this.availabilityOptions,
   });
 
-  factory WorkerServiceOptions.fromJson(Map<String, dynamic> json) =>
-      WorkerServiceOptions(
-        services: (json['services'] as List<dynamic>? ?? [])
-            .map((e) => CatalogServiceOption.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-        districts: (json['districts'] as List<dynamic>? ?? [])
-            .map((e) => e.toString())
-            .toList(),
-        nationwide: json['nationwide']?.toString() ?? 'Nationwide',
-        coverageRadiiKm: (json['coverage_radii_km'] as List<dynamic>? ?? [])
-            .map((e) => asInt(e))
-            .toList(),
-        pricingModels: (json['pricing_models'] as List<dynamic>? ?? [])
-            .map((e) => OptionValue.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-        availabilityOptions: (json['availability_options'] as List<dynamic>? ?? [])
-            .map((e) => OptionValue.fromJson(Map<String, dynamic>.from(e as Map)))
-            .toList(),
-      );
+  factory WorkerServiceOptions.fromJson(Map<String, dynamic> json) {
+    final rawGroups = json['district_groups'] as Map<String, dynamic>? ?? {};
+    final districtGroups = rawGroups.map(
+      (region, names) => MapEntry(
+        region,
+        (names as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+      ),
+    );
+    return WorkerServiceOptions(
+      services: (json['services'] as List<dynamic>? ?? [])
+          .map((e) => CatalogServiceOption.fromJson(
+              Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      districts: (json['districts'] as List<dynamic>? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      districtGroups: districtGroups,
+      nationwide: json['nationwide']?.toString() ?? 'Nationwide',
+      coverageRadiiKm: (json['coverage_radii_km'] as List<dynamic>? ?? [])
+          .map((e) => asInt(e))
+          .toList(),
+      pricingModels: (json['pricing_models'] as List<dynamic>? ?? [])
+          .map((e) => OptionValue.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+      availabilityOptions: (json['availability_options'] as List<dynamic>? ??
+              [])
+          .map((e) => OptionValue.fromJson(Map<String, dynamic>.from(e as Map)))
+          .toList(),
+    );
+  }
+
+  /// Region a district belongs to, if provided by the catalog.
+  String? regionFor(String district) {
+    for (final entry in districtGroups.entries) {
+      if (entry.value.contains(district)) return entry.key;
+    }
+    return null;
+  }
 
   String? pricingLabel(String? value) => pricingModels
       .cast<OptionValue?>()

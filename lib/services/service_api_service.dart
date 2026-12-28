@@ -21,14 +21,18 @@ class ServiceApiService {
       if (search != null && search.isNotEmpty) 'search': search,
     });
     final items = response.data['data'] as List<dynamic>;
-    return items.map((e) => ServiceItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return items
+        .map((e) => ServiceItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 
   /// GET /api/my-services -- all of the caller's own services, any status.
   Future<List<ServiceItem>> fetchMyServices() async {
     final response = await _dio.get('/my-services');
     final items = response.data as List<dynamic>;
-    return items.map((e) => ServiceItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    return items
+        .map((e) => ServiceItem.fromJson(Map<String, dynamic>.from(e as Map)))
+        .toList();
   }
 
   Future<ServiceItem> createService({
@@ -50,7 +54,8 @@ class ServiceApiService {
       if (image != null) 'image': await MultipartFile.fromFile(image.path),
     });
     final response = await _dio.post('/services', data: formData);
-    return ServiceItem.fromJson(Map<String, dynamic>.from(response.data as Map));
+    return ServiceItem.fromJson(
+        Map<String, dynamic>.from(response.data as Map));
   }
 
   Future<ServiceItem> updateService(
@@ -74,7 +79,8 @@ class ServiceApiService {
       '_method': 'PUT',
     });
     final response = await _dio.post('/services/$id', data: formData);
-    return ServiceItem.fromJson(Map<String, dynamic>.from(response.data as Map));
+    return ServiceItem.fromJson(
+        Map<String, dynamic>.from(response.data as Map));
   }
 
   Future<void> deleteService(int id) => _dio.delete('/services/$id');

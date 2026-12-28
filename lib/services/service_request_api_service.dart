@@ -28,9 +28,7 @@ class ServiceRequestApiService {
     return ServiceRequestItem.fromJson(response.data);
   }
 
-  /// action: 'accept' | 'complete' -- the real status enum only has
-  /// pending/interested/completed, so decline/refer aren't supported
-  /// (they existed in an earlier schema that was reverted).
+  /// Legacy respond action; worker quotes and declines use their own endpoints.
   Future<ServiceRequestItem> respond({
     required int requestId,
     required String action,
@@ -50,6 +48,22 @@ class ServiceRequestApiService {
       'amount': amount,
     });
     return ServiceRequestItem.fromJson(response.data);
+  }
+
+  /// Worker declines an assignment with a reason; FAMA auto-redispatchs to
+  /// the next qualified specialist or routes it to the Admin Exception Queue.
+  Future<({bool reassigned, String message})> decline({
+    required int requestId,
+    required String reason,
+  }) async {
+    final response = await _dio.post('/service-requests/$requestId/decline', data: {
+      'decline_reason': reason,
+    });
+    return (
+      reassigned: response.data['reassigned'] == true,
+      message: response.data['message'] as String? ??
+          'Request declined and sent to FAMA for reassignment.',
+    );
   }
 
   /// Farmer initiates mobile-money payment for the quoted amount.
@@ -76,4 +90,8 @@ class ServiceRequestApiService {
     final response = await _dio.get('/service-requests/$requestId/call-info');
     return CallInfo.fromJson(response.data);
   }
+
+  /// Farmer removes their own request from My Requests.
+  Future<void> delete(int requestId) =>
+      _dio.delete('/service-requests/$requestId');
 }

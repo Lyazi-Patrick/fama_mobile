@@ -64,7 +64,8 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
   }
 
   Future<void> _pickImage() async {
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final picked = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (picked != null) setState(() => _pickedImage = File(picked.path));
   }
 
@@ -90,7 +91,8 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      setState(() => _errorMessage = 'Could not save your profile. Please try again.');
+      setState(() =>
+          _errorMessage = 'Could not save your profile. Please try again.');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -124,10 +126,14 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
                         child: _pickedImage != null
                             ? Image.file(_pickedImage!, fit: BoxFit.cover)
                             : existingImageUrl != null
-                                ? CachedNetworkImage(imageUrl: existingImageUrl, fit: BoxFit.cover)
+                                ? CachedNetworkImage(
+                                    imageUrl: existingImageUrl,
+                                    fit: BoxFit.cover)
                                 : Container(
                                     color: FamaColors.surfaceContainer,
-                                    child: const Icon(Icons.add_a_photo_outlined, color: FamaColors.primary),
+                                    child: const Icon(
+                                        Icons.add_a_photo_outlined,
+                                        color: FamaColors.primary),
                                   ),
                       ),
                     ),
@@ -135,18 +141,21 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
                 ),
                 const SizedBox(height: 8),
                 Center(
-                  child: TextButton(onPressed: _pickImage, child: const Text('Change photo')),
+                  child: TextButton(
+                      onPressed: _pickImage, child: const Text('Change photo')),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _extensionServiceController,
-                  decoration: const InputDecoration(labelText: 'Area of specialization'),
+                  decoration: const InputDecoration(
+                      labelText: 'Area of specialization'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _whatsappController,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'WhatsApp number'),
+                  decoration:
+                      const InputDecoration(labelText: 'WhatsApp number'),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
@@ -157,10 +166,12 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
                 TextFormField(
                   controller: _bioController,
                   maxLines: 5,
-                  decoration: const InputDecoration(labelText: 'About you', alignLabelWithHint: true),
+                  decoration: const InputDecoration(
+                      labelText: 'About you', alignLabelWithHint: true),
                 ),
                 const SizedBox(height: 20),
-                Text('Specializations', style: Theme.of(context).textTheme.headlineMedium),
+                Text('Specializations',
+                    style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
                 TagMultiSelect(
                   selectedIds: _selectedTagIds,
@@ -168,13 +179,18 @@ class _MyWorkerProfileScreenState extends State<MyWorkerProfileScreen> {
                 ),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 12),
-                  Text(_errorMessage!, style: const TextStyle(color: FamaColors.error)),
+                  Text(_errorMessage!,
+                      style: const TextStyle(color: FamaColors.error)),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _isSubmitting ? null : _submit,
                   child: _isSubmitting
-                      ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white))
                       : const Text('Save Profile'),
                 ),
               ],

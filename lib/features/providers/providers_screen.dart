@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/provider.dart';
@@ -10,9 +9,9 @@ import '../shared/notification_bell.dart';
 import 'provider_profile_screen.dart';
 
 /// Aligned with the website "Find Specialists" page: verified-specialist
-/// header, specialty search, service dropdown, radius slider, category pills,
-/// location notice, specialist cards with distance/availability/fee, empty
-/// state and the Ask AI banner.
+/// header, specialty search, district dropdown, single category chip row,
+/// location notice, specialist cards with service area/availability/fee,
+/// empty state and the Ask AI banner.
 ///
 /// The website's map grouping and outlet cards are deliberately left out:
 /// this tab is for finding specialists, while nearby outlets are handled by
@@ -27,17 +26,11 @@ class ProvidersScreen extends StatefulWidget {
 }
 
 class _SpecialistCategory {
-  const _SpecialistCategory(this.value, this.label, this.icon, this.keywords);
+  const _SpecialistCategory(this.value, this.label, this.icon);
 
   final String value;
   final String label;
   final IconData icon;
-  final List<String> keywords;
-
-  bool matches(String text) {
-    final lower = text.toLowerCase();
-    return keywords.any(lower.contains);
-  }
 }
 
 class _ProvidersScreenState extends State<ProvidersScreen> {
@@ -45,30 +38,35 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
   final _searchController = TextEditingController();
 
   late Future<List<ProviderItem>> _providersFuture;
-  Future<List<String>>? _specializationsFuture;
+  Future<List<String>>? _extensionServicesFuture;
+  Future<List<String>>? _districtsFuture;
 
-  Position? _myPosition;
-  String _locationNote = 'Detecting your location…';
-  String _selectedService = '';
+  String _locationNote =
+      'Showing approved specialists across Uganda. Filter by district to narrow results.';
+  String _selectedDistrict = '';
   String _selectedCategory = 'all';
-  double _radiusKm = 10;
 
-  static const _categories = [
-    _SpecialistCategory('all', 'All Specialists', Icons.groups_outlined, []),
-    _SpecialistCategory('crop', 'Crop Agronomists', Icons.agriculture_outlined,
-        ['crop', 'agron', 'plant']),
-    _SpecialistCategory('veterinary', 'Veterinary Doctors', Icons.pets_outlined,
-        ['vet', 'animal', 'livestock']),
-    _SpecialistCategory('soil', 'Soil Technicians', Icons.compost_outlined,
-        ['soil', 'nutrient', 'compost']),
-  ];
+  /// Canonical categories from `extension_services` -- the exact same list as
+  /// the My Services catalog and the website's Find Specialists chips.
+  List<_SpecialistCategory> _categories(List<String> names) => [
+        const _SpecialistCategory('all', 'All Specialists', Icons.groups_outlined),
+        for (final name in names)
+          _SpecialistCategory(
+            name,
+            name,
+            name.toLowerCase().contains('livestock') ||
+                    name.toLowerCase().contains('vet')
+                ? Icons.pets_outlined
+                : Icons.agriculture_outlined,
+          ),
+      ];
 
   @override
   void initState() {
     super.initState();
-    _specializationsFuture = _providerService.fetchExtensionServiceNames();
+    _extensionServicesFuture = _providerService.fetchExtensionServiceNames();
+    _districtsFuture = _providerService.fetchDistricts();
     _providersFuture = _loadProviders();
-    _resolveLocation();
   }
 
   @override
@@ -77,96 +75,32 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
     super.dispose();
   }
 
-  Future<void> _resolveLocation() async {
-    try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        if (mounted) {
-          setState(() => _locationNote =
-              'Location not set – showing all available specialists.');
-        }
-        return;
-      }
-      final position = await Geolocator.getCurrentPosition();
-      if (!mounted) return;
-      setState(() {
-        _myPosition = position;
-        _locationNote =
-            'Showing specialists within ${_radiusKm.round()} km of your farm.';
-      });
-    } catch (_) {
-      if (mounted) {
-        setState(() => _locationNote =
-            'Location not set – showing all available specialists.');
-      }
-    }
-  }
-
   Future<List<ProviderItem>> _loadProviders() {
     return _providerService.fetchProviders(
       search: _searchController.text.trim(),
-      extensionService: _selectedService.isEmpty ? null : _selectedService,
+      extensionService:
+          _selectedCategory == 'all' ? null : _selectedCategory,
+      district: _selectedDistrict.isEmpty ? null : _selectedDistrict,
     );
   }
 
   void _search() => setState(() => _providersFuture = _loadProviders());
 
-  void _selectService(String? value) {
+  void _selectCategory(String value) {
     setState(() {
-      _selectedService = value ?? '';
+      _selectedCategory = value;
       _providersFuture = _loadProviders();
     });
   }
 
-  void _selectCategory(String value) =>
-      setState(() => _selectedCategory = value);
-
-  void _changeRadius(double value) {
+  void _selectDistrict(String? value) {
     setState(() {
-      _radiusKm = value;
-      if (_myPosition != null) {
-        _locationNote =
-            'Showing specialists within ${_radiusKm.round()} km of your farm.';
-      }
+      _selectedDistrict = value ?? '';
+      _locationNote = _selectedDistrict.isEmpty
+          ? 'Showing approved specialists across Uganda. Filter by district to narrow results.'
+          : 'Showing specialists serving $_selectedDistrict.';
+      _providersFuture = _loadProviders();
     });
-  }
-
-  double? _distanceKm(ProviderItem provider) {
-    if (_myPosition == null ||
-        provider.latitude == null ||
-        provider.longitude == null) {
-      return null;
-    }
-    return Geolocator.distanceBetween(
-          _myPosition!.latitude,
-          _myPosition!.longitude,
-          provider.latitude!,
-          provider.longitude!,
-        ) /
-        1000;
-  }
-
-  List<ProviderItem> _filteredProviders(List<ProviderItem> providers) {
-    final category = _categories.firstWhere(
-      (c) => c.value == _selectedCategory,
-      orElse: () => _categories.first,
-    );
-
-    return providers.where((p) {
-      if (category.keywords.isNotEmpty) {
-        final haystack = [p.extensionService ?? '', ...p.tags].join(' ');
-        if (!category.matches(haystack)) return false;
-      }
-      final distance = _distanceKm(p);
-      if (_myPosition != null && distance != null && distance > _radiusKm) {
-        return false;
-      }
-      return true;
-    }).toList();
   }
 
   Future<void> _openAssistant(BuildContext context) async {
@@ -177,11 +111,11 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
 
   Future<void> _requestVisit(
       BuildContext context, ProviderItem provider) async {
-    final contextNote = 'I was looking at ${provider.name}\'s profile'
+    final contextNote = 'You were viewing ${provider.name}'
         '${provider.extensionService != null ? ' (${provider.extensionService})' : ''}.';
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ServiceRequestFormScreen(suggestedContext: contextNote),
+        builder: (_) => ServiceRequestFormScreen(contextNote: contextNote),
       ),
     );
   }
@@ -228,8 +162,7 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
                             'Could not load specialists: ${snapshot.error}')),
                   );
                 }
-                final providers =
-                    _filteredProviders(snapshot.data ?? const <ProviderItem>[]);
+                final providers = snapshot.data ?? const <ProviderItem>[];
                 if (providers.isEmpty) {
                   return _EmptySpecialists(
                       onAskAi: () => _openAssistant(context));
@@ -240,7 +173,6 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
                     ...providers.map(
                       (p) => _SpecialistCard(
                         provider: p,
-                        distanceKm: _distanceKm(p),
                         onRequestVisit: () => _requestVisit(context, p),
                         onCallProxy: () => _showProxyNotice(context),
                         onOpenProfile: () => Navigator.of(context).push(
@@ -302,8 +234,8 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
             style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 4),
         Text(
-          'MAAIF-certified crop agronomists, veterinary doctors, and soil analysts. '
-          'All visits are escrow-secured with masked calling.',
+          'FAMA-approved extension workers and their published services. '
+          'All visits are booked and coordinated through FAMA.',
           style: TextStyle(
               fontSize: 13,
               color: FamaColors.onBackground.withValues(alpha: 0.65),
@@ -339,14 +271,14 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
           ),
           const SizedBox(height: 10),
           FutureBuilder<List<String>>(
-            future: _specializationsFuture,
+            future: _districtsFuture,
             builder: (context, snapshot) {
-              final services = ['', ...(snapshot.data ?? const <String>[])];
+              final districts = snapshot.data ?? const <String>[];
               return DropdownButtonFormField<String>(
                 initialValue:
-                    _selectedService.isEmpty ? null : _selectedService,
+                    _selectedDistrict.isEmpty ? null : _selectedDistrict,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.medical_services_outlined,
+                  prefixIcon: const Icon(Icons.location_on_outlined,
                       color: FamaColors.primary),
                   filled: true,
                   fillColor: Colors.white,
@@ -354,54 +286,32 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none),
                 ),
-                hint: const Text('All Services'),
+                hint: const Text('All Districts'),
+                isExpanded: true,
                 items: [
-                  const DropdownMenuItem(
-                      value: '', child: Text('All Services')),
-                  ...services
-                      .where((s) => s.isNotEmpty)
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s))),
+                  const DropdownMenuItem<String>(
+                      value: '', child: Text('All Districts')),
+                  ...districts
+                      .map((d) => DropdownMenuItem<String>(value: d, child: Text(d))),
                 ],
-                onChanged: _selectService,
+                onChanged: _selectDistrict,
               );
             },
           ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              const Icon(Icons.radar_outlined, size: 18, color: Colors.grey),
-              const SizedBox(width: 6),
-              Text('RADIUS',
-                  style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: FamaColors.onBackground.withValues(alpha: 0.55))),
-              Expanded(
-                child: Slider(
-                  value: _radiusKm,
-                  min: 5,
-                  max: 50,
-                  divisions: 9,
-                  onChanged: _changeRadius,
-                ),
-              ),
-              Text('${_radiusKm.round()} km',
-                  style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: FamaColors.primary)),
-            ],
-          ),
           const SizedBox(height: 8),
-          SizedBox(
-            height: 38,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final category = _categories[index];
-                final selected = category.value == _selectedCategory;
+          FutureBuilder<List<String>>(
+            future: _extensionServicesFuture,
+            builder: (context, snapshot) {
+              final categories = _categories(snapshot.data ?? const <String>[]);
+              return SizedBox(
+                height: 38,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: categories.length,
+                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final category = categories[index];
+                    final selected = category.value == _selectedCategory;
                 return ChoiceChip(
                   label: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -423,10 +333,12 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
                       color: selected
                           ? FamaColors.primary
                           : FamaColors.outlineVariant),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                );
-              },
-            ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    );
+                  },
+                ),
+              );
+            },
           ),
           const SizedBox(height: 8),
           Row(
@@ -452,14 +364,12 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
 class _SpecialistCard extends StatelessWidget {
   const _SpecialistCard({
     required this.provider,
-    required this.distanceKm,
     required this.onRequestVisit,
     required this.onCallProxy,
     required this.onOpenProfile,
   });
 
   final ProviderItem provider;
-  final double? distanceKm;
   final VoidCallback onRequestVisit;
   final VoidCallback onCallProxy;
   final VoidCallback onOpenProfile;
@@ -564,7 +474,7 @@ class _SpecialistCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: Colors.green.shade200),
                     ),
-                    child: Text('Available',
+                    child: Text('Verified',
                         style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -574,6 +484,29 @@ class _SpecialistCard extends StatelessWidget {
               ),
             ),
           ),
+          if (provider.tags.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: provider.tags.take(3).map((tag) {
+                  return Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: FamaColors.primary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(tag,
+                        style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: FamaColors.primary)),
+                  );
+                }).toList(),
+              ),
+            ),
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 14),
             padding: const EdgeInsets.all(8),
@@ -583,12 +516,14 @@ class _SpecialistCard extends StatelessWidget {
             child: Row(
               children: [
                 _Metric(
-                    label: 'Distance',
-                    value: distanceKm != null
-                        ? '${distanceKm!.toStringAsFixed(1)} km'
-                        : '—'),
-                const _Metric(label: 'Response', value: 'Fast'),
-                const _Metric(label: 'Rating', value: '—'),
+                    label: 'Service Area',
+                    value: provider.serviceArea ?? provider.district ?? '—'),
+                _Metric(
+                    label: 'Services',
+                    value: '${provider.serviceCount}'),
+                _Metric(
+                    label: 'Availability',
+                    value: provider.availabilityLabel ?? 'Via FAMA'),
               ],
             ),
           ),
@@ -597,25 +532,32 @@ class _SpecialistCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Column(
               children: [
-                const Row(
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('On-farm visit fee',
-                            style: TextStyle(fontSize: 10, color: Colors.grey)),
-                        Text('Negotiable',
-                            style: TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.w700)),
-                      ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Pricing',
+                              style:
+                                  TextStyle(fontSize: 10, color: Colors.grey)),
+                          Text(
+                              provider.pricingLabel ?? 'Fixed quote via FAMA',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700)),
+                        ],
+                      ),
                     ),
-                    Row(
+                    const Row(
                       children: [
                         Icon(Icons.lock_outline,
                             size: 12, color: FamaColors.primary),
                         SizedBox(width: 4),
-                        Text('Escrow protected',
+                        Text('Booked via FAMA',
                             style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
@@ -718,7 +660,7 @@ class _EmptySpecialists extends StatelessWidget {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           const Text(
-            'Try expanding the radius or ask FAMA AI to match you with the right specialist.',
+            'Try another district or ask FAMA AI to match you with the right specialist.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),

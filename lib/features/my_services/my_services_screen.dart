@@ -83,13 +83,15 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     if (!mounted) return;
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => AddEditServiceScreen(service: service, options: options),
+        builder: (_) =>
+            AddEditServiceScreen(service: service, options: options),
       ),
     );
     if (changed == true) _reload();
   }
 
-  Future<void> _openDetail(ServiceItem service, WorkerServiceOptions options) async {
+  Future<void> _openDetail(
+      ServiceItem service, WorkerServiceOptions options) async {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -118,7 +120,8 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete', style: TextStyle(color: FamaColors.error)),
+            child:
+                const Text('Delete', style: TextStyle(color: FamaColors.error)),
           ),
         ],
       ),
@@ -166,7 +169,8 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                         child: Center(
                           child: Column(
                             children: [
-                              Text('Could not load your services: ${snapshot.error}'),
+                              Text(
+                                  'Could not load your services: ${snapshot.error}'),
                               const SizedBox(height: 12),
                               FilledButton(
                                 onPressed: _reload,
@@ -179,8 +183,10 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                     }
 
                     final services = snapshot.data ?? [];
-                    final approved = services.where((s) => s.status == 'approved').length;
-                    final pending = services.where((s) => s.status == 'pending').length;
+                    final approved =
+                        services.where((s) => s.status == 'approved').length;
+                    final pending =
+                        services.where((s) => s.status == 'pending').length;
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,7 +218,9 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                               service: service,
                               options: options,
                               onView: () {
-                                if (options != null) _openDetail(service, options);
+                                if (options != null) {
+                                  _openDetail(service, options);
+                                }
                               },
                               onEdit: () => _openForm(service: service),
                               onDelete: () => _confirmDelete(service),
@@ -332,7 +340,8 @@ class _MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.35)),
+        border: Border.all(
+            color: FamaColors.outlineVariant.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,15 +350,18 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value.toString(),
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: foreground),
+            style: TextStyle(
+                fontSize: 22, fontWeight: FontWeight.w800, color: foreground),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.grey),
+            style: const TextStyle(
+                fontSize: 10, fontWeight: FontWeight.w700, color: Colors.grey),
           ),
           const SizedBox(height: 2),
-          Text(caption, style: const TextStyle(fontSize: 9, color: Colors.grey)),
+          Text(caption,
+              style: const TextStyle(fontSize: 9, color: Colors.grey)),
         ],
       ),
     );
@@ -408,7 +420,8 @@ class _ServiceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
+        border:
+            Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -546,7 +559,9 @@ class _ServiceCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: FamaColors.surfaceContainerLow.withValues(alpha: 0.7),
-              border: Border(top: BorderSide(color: FamaColors.outlineVariant.withValues(alpha: 0.3))),
+              border: Border(
+                  top: BorderSide(
+                      color: FamaColors.outlineVariant.withValues(alpha: 0.3))),
             ),
             child: Row(
               children: [
@@ -563,8 +578,10 @@ class _ServiceCard extends StatelessWidget {
                 const Spacer(),
                 TextButton.icon(
                   onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline, size: 16, color: FamaColors.error),
-                  label: const Text('Delete', style: TextStyle(color: FamaColors.error)),
+                  icon: const Icon(Icons.delete_outline,
+                      size: 16, color: FamaColors.error),
+                  label: const Text('Delete',
+                      style: TextStyle(color: FamaColors.error)),
                 ),
               ],
             ),
@@ -627,7 +644,8 @@ class _EmptyServices extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.35)),
+        border: Border.all(
+            color: FamaColors.outlineVariant.withValues(alpha: 0.35)),
       ),
       child: Column(
         children: [
@@ -651,7 +669,7 @@ class _EmptyServices extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Add your field services such as Clinical Livestock Visits, Artificial Insemination, Crop Scouting, or Soil Testing so farmers in your district can find and book you.',
+            'Choose from the official FAMA service catalog, add your specializations and service area, and farmers in your district can find and book you.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey, height: 1.5),
           ),
@@ -670,11 +688,13 @@ class _EmptyServices extends StatelessWidget {
 class _ServiceDetailSheet extends StatelessWidget {
   const _ServiceDetailSheet({
     required this.service,
+    required this.options,
     required this.onEdit,
     required this.onDelete,
   });
 
   final ServiceItem service;
+  final WorkerServiceOptions options;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
 
@@ -708,7 +728,8 @@ class _ServiceDetailSheet extends StatelessWidget {
                 _StatusPill(status: service.status),
                 const Spacer(),
                 if (created != null)
-                  Text('Created $created', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                  Text('Created $created',
+                      style: const TextStyle(fontSize: 11, color: Colors.grey)),
               ],
             ),
             const SizedBox(height: 12),
@@ -725,7 +746,7 @@ class _ServiceDetailSheet extends StatelessWidget {
                   width: double.infinity,
                   child: CachedNetworkImage(
                     imageUrl: imageUrl,
-                    fit: BoxFit.cover,
+                    fit: BoxFit.contain,
                     errorWidget: (_, __, ___) => Container(
                       color: FamaColors.surfaceContainer,
                       child: const Icon(Icons.image_not_supported_outlined),
@@ -736,7 +757,7 @@ class _ServiceDetailSheet extends StatelessWidget {
             ],
             const SizedBox(height: 18),
             const Text(
-              'SERVICE SCOPE & DETAILS',
+              'SERVICE DETAILS',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
@@ -745,20 +766,38 @@ class _ServiceDetailSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: FamaColors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text(
-                service.description?.trim().isNotEmpty == true
-                    ? service.description!
-                    : 'No detailed description provided.',
-                style: const TextStyle(fontSize: 13, height: 1.5),
-              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _detailItems(service, options)
+                  .map((item) => Container(
+                        width: (MediaQuery.of(context).size.width - 56) / 2,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: FamaColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(item.icon,
+                                size: 16, color: FamaColors.primary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(item.label,
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600)),
+                            ),
+                          ],
+                        ),
+                      ))
+                  .toList(),
             ),
+            if (service.description?.trim().isNotEmpty == true) ...[
+              const SizedBox(height: 10),
+              Text('Legacy note: ${service.description}',
+                  style: const TextStyle(fontSize: 12, color: Colors.grey)),
+            ],
             if (service.tags.isNotEmpty) ...[
               const SizedBox(height: 18),
               const Text(
@@ -777,12 +816,14 @@ class _ServiceDetailSheet extends StatelessWidget {
                 children: service.tags
                     .map(
                       (tag) => Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
                           color: FamaColors.surfaceContainer,
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text('#$tag', style: const TextStyle(fontSize: 11)),
+                        child:
+                            Text('#$tag', style: const TextStyle(fontSize: 11)),
                       ),
                     )
                     .toList(),
@@ -813,7 +854,8 @@ class _ServiceDetailSheet extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       service.adminComments!,
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF92400E)),
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF92400E)),
                     ),
                   ],
                 ),
@@ -833,7 +875,8 @@ class _ServiceDetailSheet extends StatelessWidget {
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: onDelete,
-                    style: FilledButton.styleFrom(backgroundColor: FamaColors.error),
+                    style: FilledButton.styleFrom(
+                        backgroundColor: FamaColors.error),
                     icon: const Icon(Icons.delete_outline, size: 16),
                     label: const Text('Delete'),
                   ),
