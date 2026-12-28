@@ -104,10 +104,10 @@ class _MarketListingDetailScreenState extends State<MarketListingDetailScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(color: FamaColors.surfaceContainerLow, borderRadius: BorderRadius.circular(16), border: Border.all(color: FamaColors.outlineVariant.withValues(alpha: 0.4))),
                       child: Row(children: [
-                        CircleAvatar(backgroundColor: FamaColors.primary.withValues(alpha: 0.12), child: Text((item.sellerName ?? 'U').substring(0, 1).toUpperCase(), style: const TextStyle(color: FamaColors.primary, fontWeight: FontWeight.w700))),
+                        CircleAvatar(backgroundColor: FamaColors.primary.withValues(alpha: 0.12), child: Text(item.displaySellerName.substring(0, 1).toUpperCase(), style: const TextStyle(color: FamaColors.primary, fontWeight: FontWeight.w700))),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(item.sellerName ?? 'Verified Farmer / Agro-Dealer', style: const TextStyle(fontWeight: FontWeight.w700)),
+                          Text(item.displaySellerName, style: const TextStyle(fontWeight: FontWeight.w700)),
                           Text(location.isNotEmpty ? location : 'Uganda', style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.65))),
                         ])),
                       ]),

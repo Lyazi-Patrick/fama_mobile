@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/widgets/fama_toast.dart';
 import '../../core/network/asset_url.dart';
 import '../../core/network/fama_web.dart';
 import '../../core/theme/fama_theme.dart';
@@ -51,7 +52,7 @@ class _MyMarketListingsScreenState extends State<MyMarketListingsScreen> {
     final types = <String>{};
     if (user?.isFarmer ?? false) types.add('product');
     if (user?.isExtensionWorker ?? false) types.add('service');
-    if (user?.isDealer ?? false) types.add('agricultural_input');
+    // Input dealers manage products from My Outlets / Inventory & Stock.
     return types;
   }
 
@@ -85,14 +86,24 @@ class _MyMarketListingsScreenState extends State<MyMarketListingsScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await _service.deleteMarketListing(listing.id);
-    _reload();
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.deleteMarketListing(listing.id);
+      if (mounted) {
+        showFamaToast(context, 'Listing deleted from your account and the marketplace.');
+      }
+      _reload();
+    } catch (_) {
+      if (mounted) {
+        showFamaToast(context, 'Could not delete this listing. Please try again.', isError: true);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final createTypes = _createTypes(context);
+    final isDealer = context.watch<AuthProvider>().user?.isDealer ?? false;
     return Scaffold(
       appBar: AppBar(
         title: Text(AppStrings.tr(context, widget.titleKey)),
@@ -139,6 +150,30 @@ class _MyMarketListingsScreenState extends State<MyMarketListingsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: [
                 _buildHeader(),
+                if (isDealer) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF7ED),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFED7AA)),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, size: 18, color: Color(0xFF9A3412)),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'New input products are added through My Outlets. Delete older standalone listings here to remove them from your account.',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF9A3412)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 18),
                 if (listings.isEmpty)
                   _buildEmpty(createTypes.isNotEmpty ? () => _newListing(createTypes) : null)
@@ -152,6 +187,7 @@ class _MyMarketListingsScreenState extends State<MyMarketListingsScreen> {
                       ...group.map(
                         (listing) => _ListingCard(
                           listing: listing,
+                          canEdit: !(isDealer && listing.type == 'agricultural_input'),
                           onView: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => MarketListingDetailScreen(
@@ -254,12 +290,14 @@ class _MyMarketListingsScreenState extends State<MyMarketListingsScreen> {
 class _ListingCard extends StatelessWidget {
   const _ListingCard({
     required this.listing,
+    required this.canEdit,
     required this.onView,
     required this.onEdit,
     required this.onDelete,
   });
 
   final MarketListingItem listing;
+  final bool canEdit;
   final VoidCallback onView;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -402,7 +440,7 @@ class _ListingCard extends StatelessWidget {
                     ],
                   ),
                 const Spacer(),
-                if (!listing.isPublished)
+                if (!listing.isPublished && canEdit)
                   TextButton.icon(
                     onPressed: onEdit,
                     icon: const Icon(Icons.edit_outlined, size: 15),

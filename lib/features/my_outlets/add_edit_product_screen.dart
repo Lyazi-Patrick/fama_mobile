@@ -56,8 +56,9 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     });
     try {
       final price = double.parse(_priceController.text.trim());
+      final Map<String, dynamic> result;
       if (_isEditing) {
-        await _service.updateProduct(
+        result = await _service.updateProduct(
           widget.product!.id,
           name: _nameController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -66,7 +67,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
           tagIds: _selectedTagIds.isEmpty ? null : _selectedTagIds.toList(),
         );
       } else {
-        await _service.createProduct(
+        result = await _service.createProduct(
           outletId: widget.outletId,
           name: _nameController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -75,6 +76,31 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
           tagIds: _selectedTagIds.toList(),
         );
       }
+      if (!mounted) return;
+      final status = result['publication_status'] as String?;
+      final message = result['publication_message'] as String? ??
+          'Product saved. FAMA will review it before it appears in the marketplace.';
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: Icon(
+            status == 'rejected' ? Icons.info_outline : Icons.check_circle_outline,
+            color: status == 'rejected' ? FamaColors.error : FamaColors.primary,
+          ),
+          title: Text(status == 'approved'
+              ? 'Live in the Marketplace'
+              : status == 'rejected'
+                  ? 'Not Published'
+                  : 'Submitted for Review'),
+          content: Text(message),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      );
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       setState(() => _errorMessage = 'Could not save this product. Please check your details and try again.');
@@ -169,7 +195,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
                 if (!_isEditing) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'New products are reviewed before they appear in the marketplace.',
+                    'Clean products go live in the marketplace right away; flagged ones are reviewed by FAMA first.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: FamaColors.onBackground.withValues(alpha: 0.6), fontSize: 12),
                   ),

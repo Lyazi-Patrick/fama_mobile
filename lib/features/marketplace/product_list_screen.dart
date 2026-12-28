@@ -76,7 +76,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     final types = <String>{};
     if (user?.isFarmer ?? false) types.add('product');
     if (user?.isExtensionWorker ?? false) types.add('service');
-    if (user?.isDealer ?? false) types.add('agricultural_input');
+    // Input dealers create products only through a registered depot/outlet.
     return types;
   }
 
@@ -603,7 +603,7 @@ class _MarketListingCard extends StatelessWidget {
               Row(children: [
                 const Icon(Icons.storefront_outlined, size: 14, color: FamaColors.primary),
                 const SizedBox(width: 4),
-                Expanded(child: Text(item.sellerName ?? 'Verified Dealer', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.65)))),
+                Expanded(child: Text(item.displaySellerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.65)))),
               ]),
               if (location.isNotEmpty)
                 Padding(

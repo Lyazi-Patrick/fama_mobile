@@ -163,7 +163,9 @@ class MarketplaceService {
 
   Future<void> deleteOutlet(int id) => _dio.delete('/outlets/$id');
 
-  Future<Product> createProduct({
+  /// Creates a depot product and returns the saved product plus its
+  /// marketplace publication status/message from FAMA's review service.
+  Future<Map<String, dynamic>> createProduct({
     required int outletId,
     required String name,
     String? description,
@@ -179,10 +181,10 @@ class MarketplaceService {
       if (image != null) 'image': await MultipartFile.fromFile(image.path),
     });
     final response = await _dio.post('/outlets/$outletId/products', data: formData);
-    return Product.fromJson(response.data);
+    return response.data as Map<String, dynamic>;
   }
 
-  Future<Product> updateProduct(
+  Future<Map<String, dynamic>> updateProduct(
     int id, {
     String? name,
     String? description,
@@ -201,7 +203,7 @@ class MarketplaceService {
     // override, the standard Laravel-recognized way to multipart-update.
     formData.fields.add(const MapEntry('_method', 'PUT'));
     final response = await _dio.post('/products/$id', data: formData);
-    return Product.fromJson(response.data);
+    return response.data as Map<String, dynamic>;
   }
 
   Future<void> deleteProduct(int id) => _dio.delete('/products/$id');

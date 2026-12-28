@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/widgets/fama_toast.dart';
 import '../../core/network/asset_url.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/marketplace.dart';
@@ -125,7 +126,9 @@ class _StockInventoryScreenState extends State<StockInventoryScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete this product?'),
-        content: Text('"${product.name}" will be removed from your inventory.'),
+        content: Text(
+          '"${product.name}" will be removed from your depot inventory and the FAMA marketplace.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -138,9 +141,18 @@ class _StockInventoryScreenState extends State<StockInventoryScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
-    await _service.deleteProduct(product.id);
-    _reload();
+    if (confirmed != true || !mounted) return;
+    try {
+      await _service.deleteProduct(product.id);
+      if (mounted) {
+        showFamaToast(context, 'Product deleted and removed from the marketplace.');
+      }
+      _reload();
+    } catch (_) {
+      if (mounted) {
+        showFamaToast(context, 'Could not delete this product. Please try again.', isError: true);
+      }
+    }
   }
 
   @override

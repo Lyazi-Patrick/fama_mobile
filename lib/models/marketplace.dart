@@ -134,6 +134,7 @@ class MarketListingItem {
   final String? rejectionReason;
   final List<Map<String, dynamic>> reviewFindings;
   final String? sellerName;
+  final String? outletName;
   final String? sellerDistrict;
   final String? sellerSubcounty;
   final List<String> imagePaths;
@@ -152,6 +153,7 @@ class MarketListingItem {
     this.rejectionReason,
     this.reviewFindings = const [],
     this.sellerName,
+    this.outletName,
     this.sellerDistrict,
     this.sellerSubcounty,
     this.imagePaths = const [],
@@ -159,6 +161,7 @@ class MarketListingItem {
 
   factory MarketListingItem.fromJson(Map<String, dynamic> json) {
     final user = json['user'] as Map<String, dynamic>?;
+    final outlet = json['outlet'] as Map<String, dynamic>?;
     final images = (json['images'] as List<dynamic>? ?? [])
         .map((e) => (e as Map<String, dynamic>)['path']?.toString())
         .whereType<String>()
@@ -180,10 +183,19 @@ class MarketListingItem {
           .whereType<Map<String, dynamic>>()
           .toList(),
       sellerName: user?['name']?.toString(),
+      outletName: outlet?['name']?.toString() ?? json['depot_name']?.toString(),
       sellerDistrict: user?['district']?.toString(),
       sellerSubcounty: user?['subcounty']?.toString(),
       imagePaths: images,
     );
+  }
+
+  /// Depot name for certified inputs; provider name for produce/services.
+  String get displaySellerName {
+    if (type == 'agricultural_input') {
+      return outletName ?? 'FAMA Certified Depot';
+    }
+    return sellerName ?? 'Verified Seller';
   }
 
   String get typeLabel {
