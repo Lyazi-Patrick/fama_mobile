@@ -34,12 +34,9 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
       _error = null;
     });
     try {
-      await _service.create(
-        extensionWorkerId: widget.provider.workerId,
-        description: widget.description.isNotEmpty
-            ? widget.description
-            : 'Connection requested via Ask FAMA assistant',
-      );
+      // FAMA matches the best specialist from the farmer's exact plain-words
+      // problem; never bind the request to the recommended worker.
+      await _service.create(description: widget.description.trim());
       if (mounted) setState(() => _requested = true);
     } catch (e) {
       if (mounted) setState(() => _error = "Couldn't send the request. Try again.");

@@ -11,11 +11,9 @@ import '../marketplace/featured_banner.dart';
 import '../marketplace/my_market_listings_screen.dart';
 import '../my_outlets/my_outlets_screen.dart';
 import '../my_outlets/stock_inventory_screen.dart';
-import '../my_services/my_services_screen.dart';
 import '../profile/profile_screen.dart';
 import '../service_requests/service_request_detail_screen.dart';
 import '../service_requests/service_request_form_screen.dart';
-import '../service_requests/service_requests_screen.dart';
 import '../shared/language_switcher_button.dart';
 import '../shared/notification_bell.dart';
 import '../subscriptions/subscriptions_screen.dart';
@@ -58,9 +56,35 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
 
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning';
-    if (hour < 17) return 'Good afternoon';
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
     return 'Good evening';
+  }
+
+  String _greetingMessage({required bool isDealer, required bool isWorker}) {
+    final hour = DateTime.now().hour;
+    final period = (hour >= 5 && hour < 12)
+        ? 'morning'
+        : (hour >= 12 && hour < 17 ? 'afternoon' : 'evening');
+    if (isDealer) {
+      return switch (period) {
+        'morning' => 'Stock your depot and reach farmers starting their day.',
+        'afternoon' => 'Manage your products, depot stock and promoted campaigns.',
+        _ => "Review today's depot activity and prepare tomorrow's offers.",
+      };
+    }
+    if (isWorker) {
+      return switch (period) {
+        'morning' => "Check your assigned farm visits and plan today's routes.",
+        'afternoon' => 'Stay on top of farmer requests and your service profile.',
+        _ => "Wrap up today's visits and review upcoming assignments.",
+      };
+    }
+    return switch (period) {
+      'morning' => 'Start your day with fresh market prices and nearby specialists.',
+      'afternoon' => 'Find farm inputs, compare offers and request expert help.',
+      _ => 'Review your service requests and plan tomorrow on the farm.',
+    };
   }
 
   @override
@@ -180,6 +204,16 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _greetingMessage(isDealer: isDealer, isWorker: isWorker),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      height: 1.35,
+                    ),
+                  ),
                   if (user?.district != null && user!.district!.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Row(
@@ -235,8 +269,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     'Manage certified input pricing and stock across your depots.',
                 actionLabel: AppStrings.tr(context, 'Inventory & Stock'),
                 isAmber: true,
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const StockInventoryScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const StockInventoryScreen())),
               ),
               const SizedBox(height: 12),
               _DashboardCard(
@@ -262,8 +296,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                     'Track ad requests and create promotional banners for farmers.',
                 actionLabel: AppStrings.tr(context, 'Ad Management'),
                 isAmber: true,
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AdManagementScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const AdManagementScreen())),
               ),
               const SizedBox(height: 12),
               _DashboardCard(
@@ -288,14 +322,11 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 icon: Icons.assignment_outlined,
                 iconBg: const Color(0xFFE6F4F1),
                 iconColor: FamaColors.primary,
-                title: AppStrings.tr(context, 'Incoming Requests'),
+                title: AppStrings.tr(context, 'Assigned Requests'),
                 description:
-                    'View farmer requests assigned to you, send quotes, and coordinate.',
-                actionLabel: AppStrings.tr(context, 'Incoming Requests'),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                      builder: (_) => const ServiceRequestsScreen()),
-                ),
+                    'View farmer requests assigned to you, accept visits, and coordinate via FAMA.',
+                actionLabel: AppStrings.tr(context, 'Assigned Requests'),
+                onTap: () => widget.onSwitchTab('assigned_requests'),
               ),
               const SizedBox(height: 12),
               _DashboardCard(
@@ -304,11 +335,10 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 iconColor: FamaColors.onSecondaryContainer,
                 title: AppStrings.tr(context, 'My Services'),
                 description:
-                    'Manage your agronomy and veterinary offerings and rates.',
+                    'Manage your official FAMA catalog services, specializations and coverage.',
                 actionLabel: AppStrings.tr(context, 'My Services'),
                 isAmber: true,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => const MyServicesScreen())),
+                onTap: () => widget.onSwitchTab('services'),
               ),
               const SizedBox(height: 12),
               _DashboardCard(
@@ -319,8 +349,8 @@ class _HomeDashboardScreenState extends State<HomeDashboardScreen> {
                 description:
                     'Promote your field advisory services to farmers in your district.',
                 actionLabel: AppStrings.tr(context, 'Ad Management'),
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AdManagementScreen())),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const AdManagementScreen())),
               ),
             ] else ...[
               // Farmer Primary Triage Cards (mirrors farmer/dashboard.blade.php)

@@ -111,14 +111,14 @@ class _HomeShellState extends State<HomeShell> {
         screen: MyServicesScreen(titleKey: 'My Services'),
       ),
       const _Destination(
-        key: 'marketplace',
-        labelKey: 'Marketplace',
-        tabLabelKey: 'Market',
-        icon: Icons.storefront_outlined,
-        selectedIcon: Icons.storefront,
-        screen: ProductListScreen(
-          titleKey: 'Marketplace',
-          allowedTypes: {'service'},
+        key: 'assigned_requests',
+        labelKey: 'Assigned Requests',
+        tabLabelKey: 'Assigned',
+        icon: Icons.assignment_outlined,
+        selectedIcon: Icons.assignment,
+        screen: ServiceRequestsScreen(
+          titleKey: 'Assigned Requests',
+          assignedOnly: true,
         ),
       ),
       const _Destination(
@@ -162,17 +162,6 @@ class _HomeShellState extends State<HomeShell> {
         screen: StockInventoryScreen(titleKey: 'Inventory & Stock'),
       ),
       const _Destination(
-        key: 'marketplace',
-        labelKey: 'Find Market',
-        tabLabelKey: 'Market',
-        icon: Icons.add_business_outlined,
-        selectedIcon: Icons.add_business,
-        screen: ProductListScreen(
-          titleKey: 'Find Market',
-          allowedTypes: {'agricultural_input'},
-        ),
-      ),
-      const _Destination(
         key: 'ads',
         labelKey: 'Ad Management',
         tabLabelKey: 'Ads',
@@ -213,7 +202,9 @@ class _HomeShellState extends State<HomeShell> {
   List<_Destination> _destinationsFor(AppUser? user) {
     final destinations = <_Destination>[];
     if (user?.isFarmer ?? false) destinations.addAll(_farmerDestinations());
-    if (user?.isExtensionWorker ?? false) destinations.addAll(_workerDestinations());
+    if (user?.isExtensionWorker ?? false) {
+      destinations.addAll(_workerDestinations());
+    }
     if (user?.isDealer ?? false) destinations.addAll(_dealerDestinations());
     if (user?.isAdmin ?? false) destinations.addAll(_adminDestinations());
     if (destinations.isEmpty) destinations.addAll(_farmerDestinations());

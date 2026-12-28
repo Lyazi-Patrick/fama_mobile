@@ -120,6 +120,15 @@ class FamaTheme {
         backgroundColor: Color(0xFFFAF9F5),
         indicatorColor: FamaColors.primary,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titleTextStyle: headingFont(
+            fontSize: 20, fontWeight: FontWeight.w700, color: FamaColors.onBackground),
+        contentTextStyle: bodyFont(
+            fontSize: 15, color: FamaColors.onBackground.withValues(alpha: 0.8)),
+      ),
     );
   }
 
