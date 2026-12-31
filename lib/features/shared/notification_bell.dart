@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/notification.dart';
 import '../../services/notification_api_service.dart';
+import '../../services/service_request_api_service.dart';
+import '../auth/auth_provider.dart';
+import '../service_requests/service_request_detail_screen.dart';
+import '../service_requests/service_requests_screen.dart';
 
 /// Shared top-right bell icon, matching every Stitch screen's header.
 /// Shows a small unread-count badge and refreshes it after the
@@ -95,8 +100,45 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Future<void> _openNotification(NotificationItem item) async {
     if (!item.isRead) {
-      await _service.markRead(item.id);
+      try {
+        await _service.markRead(item.id);
+      } catch (_) {
+        // Still navigate even if marking read fails offline.
+      }
       _reload();
+    }
+    if (!mounted) return;
+
+    final navigator = Navigator.of(context);
+    if (item.serviceRequestId != null) {
+      try {
+        final fresh = await ServiceRequestApiService()
+            .fetchDetail(item.serviceRequestId!);
+        if (!mounted) return;
+        await navigator.push(
+          MaterialPageRoute(
+              builder: (_) => ServiceRequestDetailScreen(request: fresh)),
+        );
+        if (mounted) _reload();
+        return;
+      } catch (_) {
+        // Request deleted or no longer visible — fall through to the list.
+      }
+    }
+
+    if (!mounted) return;
+    if (item.type.startsWith('ServiceRequest')) {
+      final isWorker =
+          context.read<AuthProvider>().user?.isExtensionWorker ?? false;
+      await navigator.push(
+        MaterialPageRoute(
+          builder: (_) => isWorker
+              ? const ServiceRequestsScreen(
+                  titleKey: 'Assigned Requests', assignedOnly: true)
+              : const ServiceRequestsScreen(titleKey: 'My Requests'),
+        ),
+      );
+      if (mounted) _reload();
     }
   }
 

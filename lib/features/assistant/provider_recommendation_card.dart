@@ -1,53 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../models/chat_message.dart';
-import '../../services/service_request_api_service.dart';
 
-/// Shown inside an assistant message once it concludes with
-/// recommendations. Tapping "Request this specialist" creates a
-/// ServiceRequest -- same admin-mediated flow as the rest of the app uses,
-/// not a direct contact channel (see provider_service.dart / launcher.dart
-/// for why direct contact was intentionally removed elsewhere).
-class ProviderRecommendationCard extends StatefulWidget {
+/// Real specialist card from `search_specialists`. Tapping Request prepares a
+/// server-side draft; nothing is sent until the farmer taps Confirm.
+class ProviderRecommendationCard extends StatelessWidget {
   const ProviderRecommendationCard({
     super.key,
     required this.provider,
-    required this.description,
+    required this.onRequest,
+    this.busy = false,
   });
 
   final RecommendedProvider provider;
-  final String description;
-
-  @override
-  State<ProviderRecommendationCard> createState() => _ProviderRecommendationCardState();
-}
-
-class _ProviderRecommendationCardState extends State<ProviderRecommendationCard> {
-  final _service = ServiceRequestApiService();
-  bool _requesting = false;
-  bool _requested = false;
-  String? _error;
-
-  Future<void> _request() async {
-    setState(() {
-      _requesting = true;
-      _error = null;
-    });
-    try {
-      // FAMA matches the best specialist from the farmer's exact plain-words
-      // problem; never bind the request to the recommended worker.
-      await _service.create(description: widget.description.trim());
-      if (mounted) setState(() => _requested = true);
-    } catch (e) {
-      if (mounted) setState(() => _error = "Couldn't send the request. Try again.");
-    } finally {
-      if (mounted) setState(() => _requesting = false);
-    }
-  }
+  final VoidCallback onRequest;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
-    final p = widget.provider;
+    final p = provider;
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.all(12),
@@ -74,9 +45,9 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    if (p.specialization != null)
+                    if (p.specializations.isNotEmpty)
                       Text(
-                        p.specialization!,
+                        p.specializations.join(', '),
                         style: TextStyle(fontSize: 12, color: FamaColors.onBackground.withValues(alpha: 0.6)),
                       ),
                   ],
@@ -96,30 +67,21 @@ class _ProviderRecommendationCardState extends State<ProviderRecommendationCard>
                 ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            p.rating != null
+                ? '★ ${p.rating!.toStringAsFixed(1)} (${p.ratingCount} reviews) · ${p.completedJobs} jobs completed'
+                : 'Verified specialist — no ratings yet${p.completedJobs > 0 ? ' · ${p.completedJobs} jobs completed' : ''}',
+            style: TextStyle(fontSize: 11, color: FamaColors.onBackground.withValues(alpha: 0.7)),
+          ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            child: _requested
-                ? OutlinedButton.icon(
-                    onPressed: null,
-                    icon: const Icon(Icons.check, size: 18),
-                    label: const Text('Requested'),
-                  )
-                : FilledButton(
-                    onPressed: _requesting ? null : _request,
-                    child: _requesting
-                        ? const SizedBox(
-                            height: 16,
-                            width: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                          )
-                        : const Text('Request this specialist'),
-                  ),
+            child: FilledButton(
+              onPressed: busy ? null : onRequest,
+              child: Text(busy ? 'Preparing...' : 'Request ${p.name}'),
+            ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 4),
-            Text(_error!, style: const TextStyle(color: FamaColors.error, fontSize: 12)),
-          ],
         ],
       ),
     );

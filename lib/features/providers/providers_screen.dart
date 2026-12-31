@@ -111,11 +111,13 @@ class _ProvidersScreenState extends State<ProvidersScreen> {
 
   Future<void> _requestVisit(
       BuildContext context, ProviderItem provider) async {
-    final contextNote = 'You were viewing ${provider.name}'
-        '${provider.extensionService != null ? ' (${provider.extensionService})' : ''}.';
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ServiceRequestFormScreen(contextNote: contextNote),
+        builder: (_) => ServiceRequestFormScreen(
+          targetWorkerId: provider.userId,
+          targetWorkerName: provider.name,
+          targetWorkerService: provider.extensionService,
+        ),
       ),
     );
   }

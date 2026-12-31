@@ -78,16 +78,29 @@ class _StatusStyle {
   final Color color;
 }
 
-_StatusStyle _statusStyle(String status, {bool hasWorker = false}) {
+_StatusStyle _statusStyle(String status,
+    {bool hasWorker = false, bool hasSchedule = false}) {
   if (status == 'pending' && hasWorker) {
-    return const _StatusStyle('Dispatched', FamaColors.primary);
+    return const _StatusStyle('Sent to Specialist', FamaColors.primary);
+  }
+  if (status == 'interested' && hasSchedule) {
+    return _StatusStyle('Visit Scheduled', Colors.blue.shade700);
   }
   return switch (status) {
-    'interested' => _StatusStyle('Assigned', Colors.blue.shade700),
+    'interested' => _StatusStyle('Accepted', Colors.blue.shade700),
     'declined' => _StatusStyle('Reassigning', Colors.orange.shade800),
     'completed' => _StatusStyle('Done', Colors.green.shade700),
-    _ => _StatusStyle('Waiting', Colors.amber.shade800),
+    _ => _StatusStyle('Finding Specialist', Colors.amber.shade800),
   };
+}
+
+String _formatDateTime(DateTime? date) {
+  if (date == null) return '';
+  final local = date.toLocal();
+  final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
+  final minute = local.minute.toString().padLeft(2, '0');
+  final ampm = local.hour >= 12 ? 'PM' : 'AM';
+  return '${_formatDate(local)} · $hour12:$minute $ampm';
 }
 
 String _initials(String? name) {
@@ -152,14 +165,20 @@ class _PageIntro extends StatelessWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status, this.hasWorker = false});
+  const _StatusBadge({
+    required this.status,
+    this.hasWorker = false,
+    this.hasSchedule = false,
+  });
 
   final String status;
   final bool hasWorker;
+  final bool hasSchedule;
 
   @override
   Widget build(BuildContext context) {
-    final style = _statusStyle(status, hasWorker: hasWorker);
+    final style =
+        _statusStyle(status, hasWorker: hasWorker, hasSchedule: hasSchedule);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -414,6 +433,48 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
     _future = _service.fetchIncoming();
   }
 
+  Future<void> _confirmDelete(
+      BuildContext context, ServiceRequestItem request) async {
+    final message = switch (request.status) {
+      'pending' =>
+        'Delete this request from your list? Because you have not accepted it yet, FAMA will also pass it to another specialist so the farmer is not left waiting.',
+      'interested' =>
+        'Delete this request from your list? This only removes it from your view — the farmer\'s request stays active. Use Decline & reassign if you cannot do the visit.',
+      _ =>
+        'Delete this request from your list? This only removes it from your view — the farmer\'s record is not deleted.',
+    };
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete from my list?'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: FamaColors.error),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      final result = await _service.dismiss(requestId: request.id);
+      if (!context.mounted) return;
+      setState(() => _future = _service.fetchIncoming());
+      showFamaToast(context, result);
+    } catch (e) {
+      if (!context.mounted) return;
+      showFamaToast(context, 'Could not delete request: $e', isError: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
@@ -507,6 +568,7 @@ class _IncomingRequestsTabState extends State<_IncomingRequestsTab> {
                   );
                   setState(() => _future = _service.fetchIncoming());
                 },
+                onDelete: () => _confirmDelete(context, r),
               );
             },
           );
@@ -559,7 +621,11 @@ class _RequestCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _StatusBadge(status: request.status, hasWorker: hasWorker),
+                _StatusBadge(
+                  status: request.status,
+                  hasWorker: hasWorker,
+                  hasSchedule: request.scheduledAt != null,
+                ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -597,6 +663,89 @@ class _RequestCard extends StatelessWidget {
                   'another one — no action needed.',
                   style: TextStyle(fontSize: 12, color: Colors.orange.shade900),
                 ),
+              ),
+            ] else if (request.status == 'pending' && hasWorker) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: FamaColors.primary.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                      color: FamaColors.primary.withValues(alpha: 0.2)),
+                ),
+                child: Text(
+                  'Waiting for ${request.extensionWorkerName ?? 'the specialist'} to accept. '
+                  'You will get a bell notification as soon as they respond.',
+                  style: const TextStyle(fontSize: 12, color: FamaColors.primary),
+                ),
+              ),
+            ],
+            if (request.scheduledAt != null &&
+                request.status != 'completed') ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.schedule,
+                            size: 16, color: Colors.blue.shade800),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Visit: ${_formatDateTime(request.scheduledAt)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.blue.shade900,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (request.scheduleNote != null &&
+                        request.scheduleNote!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        request.scheduleNote!,
+                        style: TextStyle(
+                            fontSize: 11, color: Colors.blue.shade800),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (request.events.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.timeline_outlined,
+                      size: 15, color: FamaColors.primary.withValues(alpha: 0.8)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      request.events.last.message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: FamaColors.onBackground.withValues(alpha: 0.7),
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
             if (showFooter) ...[

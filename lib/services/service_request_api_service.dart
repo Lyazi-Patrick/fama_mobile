@@ -17,6 +17,50 @@ class ServiceRequestApiService {
     return items.map((e) => ServiceRequestItem.fromJson(e)).toList();
   }
 
+  /// Fresh single request including timeline events, for detail tracking.
+  Future<ServiceRequestItem> fetchDetail(int requestId) async {
+    final response = await _dio.get('/service-requests/$requestId');
+    return ServiceRequestItem.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Worker accepts a pending request (optionally with a visit time).
+  Future<ServiceRequestItem> accept({
+    required int requestId,
+    DateTime? scheduledAt,
+    String? scheduleNote,
+  }) async {
+    final response =
+        await _dio.post('/service-requests/$requestId/accept', data: {
+      if (scheduledAt != null) 'scheduled_at': scheduledAt.toIso8601String(),
+      if (scheduleNote != null && scheduleNote.trim().isNotEmpty)
+        'schedule_note': scheduleNote.trim(),
+    });
+    return ServiceRequestItem.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  /// Worker sets or reschedules the visit time; farmer is notified.
+  Future<({ServiceRequestItem request, String action, String message})> schedule({
+    required int requestId,
+    required DateTime scheduledAt,
+    String? scheduleNote,
+  }) async {
+    final response =
+        await _dio.put('/service-requests/$requestId/schedule', data: {
+      'scheduled_at': scheduledAt.toIso8601String(),
+      if (scheduleNote != null && scheduleNote.trim().isNotEmpty)
+        'schedule_note': scheduleNote.trim(),
+    });
+    final data = response.data as Map<String, dynamic>;
+    final req = data['request'] is Map<String, dynamic>
+        ? ServiceRequestItem.fromJson(data['request'] as Map<String, dynamic>)
+        : await fetchDetail(requestId);
+    return (
+      request: req,
+      action: data['action']?.toString() ?? 'scheduled',
+      message: data['message']?.toString() ?? 'Visit time saved.',
+    );
+  }
+
   Future<ServiceRequestItem> create({
     int? extensionWorkerId,
     required String description,
@@ -94,4 +138,13 @@ class ServiceRequestApiService {
   /// Farmer removes their own request from My Requests.
   Future<void> delete(int requestId) =>
       _dio.delete('/service-requests/$requestId');
+
+  /// Worker deletes a received request from their own list without
+  /// deleting the farmer's record. Unanswered requests are passed on.
+  Future<String> dismiss({required int requestId}) async {
+    final response =
+        await _dio.delete('/service-requests/$requestId/dismiss');
+    return response.data['message']?.toString() ??
+        'Request deleted from your list.';
+  }
 }

@@ -1,37 +1,42 @@
 import '../core/network/api_client.dart';
 import '../models/chat_message.dart';
 
-/// Result of one turn: either the assistant is still gathering information
-/// (status == 'asking'), or it has concluded and is handing back a list of
-/// nearby verified providers alongside its feedback (status == 'concluded').
+/// Result of one turn from the database-grounded FAMA agent.
+/// Structured cards come from deterministic Laravel services; the model only
+/// writes the plain-language reply and selects named tools.
 class AssistantTurnResult {
   final int conversationId;
   final String reply;
   final bool concluded;
   final List<RecommendedProvider> providers;
+  final List<RecommendedProduct> products;
+  final ActionDraft? draft;
 
   AssistantTurnResult({
     required this.conversationId,
     required this.reply,
     required this.concluded,
     this.providers = const [],
+    this.products = const [],
+    this.draft,
   });
 }
 
-/// Talks to the backend RAG agent. This assumes a not-yet-built endpoint,
-/// POST /api/assistant/messages, documented in KB-agent build notes:
-///
-///   Request:  { "conversation_id": int|null, "message": string }
-///   Response: {
-///     "conversation_id": int,
-///     "reply": string,
-///     "status": "asking" | "concluded",
-///     "providers": [ { id, name, specialization, extension_service, distance_km }, ... ]
-///   }
-///
-/// "providers" is only present/non-empty when status == "concluded".
-/// conversation_id is null on the first call and the backend creates one;
-/// pass it back on every follow-up call so the agent has the full history.
+/// Payload returned after the farmer taps Confirm on a draft.
+class DraftConfirmResult {
+  final String type;
+  final String message;
+  final int id;
+  final String url;
+
+  DraftConfirmResult({
+    required this.type,
+    required this.message,
+    required this.id,
+    required this.url,
+  });
+}
+
 class AssistantApiService {
   final _dio = ApiClient.instance.dio;
 
@@ -44,21 +49,74 @@ class AssistantApiService {
       'message': message,
     });
 
-    final data = response.data as Map<String, dynamic>;
-    final providersJson = data['providers'] as List<dynamic>? ?? [];
+    return _parseTurn(response.data as Map<String, dynamic>);
+  }
+
+  AssistantTurnResult _parseTurn(Map<String, dynamic> data) {
+    final cards = (data['cards'] as Map<String, dynamic>?) ?? {};
+    final workerSource = cards['workers'] ?? data['providers'] ?? [];
+    final productSource = cards['products'] ?? [];
+    final drafts = (cards['drafts'] as List<dynamic>?) ?? (data['drafts'] as List<dynamic>? ?? []);
 
     return AssistantTurnResult(
-      conversationId: data['conversation_id'] as int,
+      conversationId: (data['conversation_id'] as num).toInt(),
       reply: data['reply'] as String? ?? '',
       concluded: data['status'] == 'concluded',
-      providers: providersJson
+      providers: (workerSource as List<dynamic>)
           .map((p) => RecommendedProvider.fromJson(p as Map<String, dynamic>))
           .toList(),
+      products: (productSource as List<dynamic>)
+          .map((p) => RecommendedProduct.fromJson(p as Map<String, dynamic>))
+          .toList(),
+      draft: drafts.isNotEmpty
+          ? ActionDraft.fromJson(drafts.first as Map<String, dynamic>)
+          : null,
     );
   }
 
-  /// GET /api/assistant/conversations -- past conversations, newest first.
-  /// Response is a Laravel paginator; we only need the `data` array here.
+  /// Button taps prepare server-side drafts only — nothing is booked yet.
+  Future<ActionDraft> prepareRequest({
+    required int? conversationId,
+    required String description,
+    int? workerId,
+  }) async {
+    final response = await _dio.post('/assistant/prepare-request', data: {
+      'conversation_id': conversationId,
+      'description': description,
+      if (workerId != null) 'worker_id': workerId,
+    });
+    return ActionDraft.fromJson((response.data as Map<String, dynamic>)['draft'] as Map<String, dynamic>);
+  }
+
+  Future<ActionDraft> prepareOrder({
+    required int? conversationId,
+    required String sourceType,
+    required int sourceId,
+    int quantity = 1,
+    String fulfilment = 'pickup',
+  }) async {
+    final response = await _dio.post('/assistant/prepare-order', data: {
+      'conversation_id': conversationId,
+      'source_type': sourceType,
+      'source_id': sourceId,
+      'quantity': quantity,
+      'fulfilment': fulfilment,
+    });
+    return ActionDraft.fromJson((response.data as Map<String, dynamic>)['draft'] as Map<String, dynamic>);
+  }
+
+  /// The only call that commits a real service request or depot order.
+  Future<DraftConfirmResult> confirmDraft(int draftId) async {
+    final response = await _dio.post('/assistant/drafts/$draftId/confirm');
+    final data = response.data as Map<String, dynamic>;
+    return DraftConfirmResult(
+      type: data['type'] ?? 'service_request',
+      message: data['message'] ?? 'Confirmed and sent through FAMA.',
+      id: (data['id'] as num?)?.toInt() ?? 0,
+      url: data['url'] ?? '',
+    );
+  }
+
   Future<List<ConversationSummary>> fetchHistory() async {
     final response = await _dio.get('/assistant/conversations');
     final data = response.data as Map<String, dynamic>;
@@ -68,8 +126,6 @@ class AssistantApiService {
         .toList();
   }
 
-  /// GET /api/assistant/conversations/{id} -- full message thread for one
-  /// past conversation, so the farmer can reopen it and keep chatting.
   Future<List<ChatMessage>> fetchConversation(int conversationId) async {
     final response = await _dio.get('/assistant/conversations/$conversationId');
     final data = response.data as Map<String, dynamic>;
@@ -77,7 +133,6 @@ class AssistantApiService {
     return items.map((m) => ChatMessage.fromJson(m as Map<String, dynamic>)).toList();
   }
 
-  /// DELETE /api/assistant/conversations/{id}
   Future<void> deleteConversation(int conversationId) async {
     await _dio.delete('/assistant/conversations/$conversationId');
   }

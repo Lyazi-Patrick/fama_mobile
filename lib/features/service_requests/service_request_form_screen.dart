@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/fama_theme.dart';
 import '../../services/service_request_api_service.dart';
+import 'service_requests_screen.dart';
 
-/// Stakeholder decision: farmers no longer request a specific extension
-/// worker directly (to protect FAMA's role in the relationship / farmer
-/// retention). This form submits to FAMA's dispatch queue instead --
-/// FAMA matches and assigns a specialist afterward. [contextNote] is only
-/// displayed as a non-editable note about what the farmer was browsing;
-/// the description always contains the farmer's own plain-words problem.
+/// Plain-words service request form. When opened from a specialist card or
+/// profile, [targetWorkerId] routes the request directly to that worker and
+/// the copy makes that clear; otherwise FAMA dispatches the best available
+/// specialist. In both cases the farmer gets bell notifications and a live
+/// tracking timeline under My Requests.
 class ServiceRequestFormScreen extends StatefulWidget {
-  const ServiceRequestFormScreen({super.key, this.contextNote});
+  const ServiceRequestFormScreen({
+    super.key,
+    this.targetWorkerId,
+    this.targetWorkerName,
+    this.targetWorkerService,
+  });
 
-  final String? contextNote;
+  final int? targetWorkerId;
+  final String? targetWorkerName;
+  final String? targetWorkerService;
 
   @override
   State<ServiceRequestFormScreen> createState() =>
@@ -26,6 +33,10 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
   String? _errorMessage;
   bool _submitted = false;
 
+  bool get _isTargeted => widget.targetWorkerId != null;
+
+  String get _targetLabel => widget.targetWorkerName ?? 'Selected specialist';
+
   @override
   void dispose() {
     _descriptionController.dispose();
@@ -39,11 +50,15 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
       _errorMessage = null;
     });
     try {
-      await _service.create(description: _descriptionController.text.trim());
+      await _service.create(
+        description: _descriptionController.text.trim(),
+        extensionWorkerId: widget.targetWorkerId,
+      );
       setState(() => _submitted = true);
     } catch (e) {
-      setState(() =>
-          _errorMessage = 'Could not send your request. Please try again.');
+      setState(() => _errorMessage = _isTargeted
+          ? "Couldn't send your request to $_targetLabel. They may no longer be available — please try again."
+          : 'Could not send your request. Please try again.');
     } finally {
       setState(() => _isSubmitting = false);
     }
@@ -63,18 +78,32 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
                 const Icon(Icons.check_circle_outline,
                     color: FamaColors.primary, size: 56),
                 const SizedBox(height: 16),
-                Text('Request sent to FAMA',
+                Text(
+                    _isTargeted
+                        ? 'Sent to $_targetLabel'
+                        : 'Request sent to FAMA',
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center),
                 const SizedBox(height: 8),
-                const Text(
-                  "Our team will review your request and assign the right specialist. You'll see it under My Requests once someone is assigned.",
+                Text(
+                  _isTargeted
+                      ? '$_targetLabel now has your request. You will get a bell notification when they accept or set a visit time, and every update is saved under My Requests.'
+                      : "FAMA is matching your request to a verified specialist. You'll get a bell notification as soon as someone is assigned, and every update is saved under My Requests.",
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () =>
-                      Navigator.of(context).popUntil((route) => route.isFirst),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) =>
+                            const ServiceRequestsScreen(titleKey: 'My Requests')),
+                  ),
+                  child: const Text('Track in My Requests'),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.of(context)
+                      .popUntil((route) => route.isFirst),
                   child: const Text('Done'),
                 ),
               ],
@@ -98,36 +127,58 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
                     style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
                 Text(
-                  'Be specific -- crop type, symptoms, timing. FAMA will assign a qualified specialist to reach out to you.',
+                  _isTargeted
+                      ? 'Be specific -- crop or animal, symptoms, timing -- so $_targetLabel knows what to prepare for.'
+                      : 'Be specific -- crop type, symptoms, timing. FAMA will assign a qualified specialist to reach out to you.',
                   style: TextStyle(
                       color: FamaColors.onBackground.withValues(alpha: 0.6)),
                 ),
-                if (widget.contextNote != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: FamaColors.primary.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                          color: FamaColors.primary.withValues(alpha: 0.18)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.person_search_outlined,
-                            size: 18, color: FamaColors.primary),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${widget.contextNote}\nFAMA will review your problem and assign the best available specialist.',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: FamaColors.primary.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                        color: FamaColors.primary.withValues(alpha: 0.18)),
                   ),
-                ],
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                          _isTargeted
+                              ? Icons.assignment_ind_outlined
+                              : Icons.person_search_outlined,
+                          size: 18,
+                          color: FamaColors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _isTargeted
+                            ? Text.rich(
+                                TextSpan(
+                                  text: 'Your request will be sent to ',
+                                  children: [
+                                    TextSpan(
+                                      text:
+                                          '$_targetLabel${widget.targetWorkerService != null && widget.targetWorkerService!.isNotEmpty ? ' (${widget.targetWorkerService})' : ''}',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700),
+                                    ),
+                                    const TextSpan(
+                                        text:
+                                            '. You will be notified here as soon as they accept or propose a visit time — no direct contact is shared.'),
+                                  ],
+                                ),
+                                style: const TextStyle(fontSize: 12),
+                              )
+                            : const Text(
+                                'FAMA will route your request to a qualified specialist and notify you once they accept or schedule a visit — no direct contact is shared.',
+                                style: TextStyle(fontSize: 12),
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 20),
                 TextFormField(
                   controller: _descriptionController,
@@ -162,7 +213,9 @@ class _ServiceRequestFormScreenState extends State<ServiceRequestFormScreen> {
                           width: 20,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: Colors.white))
-                      : const Text('Send Request'),
+                      : Text(_isTargeted
+                          ? 'Send to $_targetLabel'
+                          : 'Send Request'),
                 ),
               ],
             ),

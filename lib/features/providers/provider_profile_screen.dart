@@ -16,9 +16,8 @@ import '../shared/notification_bell.dart';
 /// a fabricated stat.
 ///
 /// Stakeholder decision: no direct-contact button (WhatsApp/call) here --
-/// farmers browse read-only and request through FAMA's admin instead, to
-/// protect retention. "Request This Service" goes to a general admin
-/// queue, not to this specific worker.
+/// requests go through FAMA's platform, and when the farmer taps "Request
+/// This Service" on this profile, the request is sent to this worker.
 class ProviderProfileScreen extends StatefulWidget {
   const ProviderProfileScreen({super.key, required this.providerId});
 
@@ -152,19 +151,18 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 ),
               ],
               const SizedBox(height: 28),
-              // Stakeholder decision: this doesn't request THIS worker
-              // specifically -- the farmer describes their real problem in
-              // plain words and FAMA dispatches the best available specialist.
-              // No direct-contact button (WhatsApp) here anymore, by the same
-              // platform-retention decision.
+              // Requesting from this profile sends the request to this
+              // worker, coordinated and notified through FAMA (no direct
+              // contact details are ever shared).
               FilledButton.icon(
                 icon: const Icon(Icons.send_outlined, size: 20),
                 label: const Text('Request This Service'),
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute(
                     builder: (_) => ServiceRequestFormScreen(
-                      contextNote: 'You were viewing ${provider.name}'
-                          '${provider.extensionService != null ? ' (${provider.extensionService})' : ''}.',
+                      targetWorkerId: provider.userId,
+                      targetWorkerName: provider.name,
+                      targetWorkerService: provider.extensionService,
                     ),
                   ),
                 ),
